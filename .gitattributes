@@ -1,0 +1,9 @@
+* text=auto eol=lf
+
+# Generated, so GitHub folds them in pull requests and leaves them out of the language statistics.
+pnpm-lock.yaml linguist-generated
+drizzle/** linguist-generated
+src/assets/handwriting.json linguist-generated
+
+# Shown on the homepage, but never run.
+src/assets/spring.go -linguist-detectable

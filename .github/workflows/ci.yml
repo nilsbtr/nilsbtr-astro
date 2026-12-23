@@ -2,38 +2,79 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.ref }}
+  # Every state of main gets a result, older runs of a pull request are not needed.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The site has to know these, but nothing here opens a connection or signs a session that counts.
+  DATABASE_URL: postgresql://user:password@localhost:5432/ci
+  BETTER_AUTH_SECRET: only-for-the-build-in-ci-never-used-to-sign
 
 jobs:
-  quality:
-    name: Quality checks
+  # Independent checks, so one failure never hides another.
+  static:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      # The build prerenders pages but never opens a connection, so placeholders do.
-      DATABASE_URL: postgresql://user:password@localhost:5432/ci
-      BETTER_AUTH_SECRET: only-for-the-build-in-ci-never-used-to-sign
-
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ["format:check", "lint:ci", typecheck, test]
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm typecheck
-      - run: pnpm lint:ci
-      - run: pnpm test
+      - run: pnpm run ${{ matrix.task }}
+
+  # Builds the site and follows the scripts of its public pages, which only shows in the result.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm check:build
+
+  # Stops new packages with known vulnerabilities.
+  dependencies:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+
+  # The one check that the ruleset of main asks for. Jobs above can change without touching it.
+  all-checks:
+    name: All checks
+    if: always()
+    needs: [static, build, dependencies]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false

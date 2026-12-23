@@ -1,0 +1,39 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Berlin
+    # Bad releases are usually found within days. Security updates do not wait.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # The first group that fits wins. These only work together, also across major versions.
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      auth:
+        patterns: ["better-auth", "better-invite"]
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Has to match the Node version in .node-version.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "07:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

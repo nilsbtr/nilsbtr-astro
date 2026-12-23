@@ -1,0 +1,34 @@
+name: Bug
+description: Something on the site does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+      description: Pictures and recordings help, especially if something moves wrong. You can paste them here.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can it be repeated?
+      placeholder: |
+        1. Open the homepage
+        2. Scroll to …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 146 on Windows, Safari on an iPhone 16
+    validations:
+      required: true
+  - type: checkboxes
+    id: motion
+    attributes:
+      label: Settings
+      options:
+        - label: My device is set to reduce motion.
