@@ -3,3 +3,14 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+# Versions without known vulnerabilities, for packages that others still ask for in an older one.
+# `pnpm why <package>` says who does. Once nobody does, the line can go.
+overrides:
+  # @astrojs/vercel, by way of node-pre-gyp
+  tar@^7: ^8.0.2
+  # astro, by way of svgo
+  css-select@^6: ^7.0.0
+  css-what@^7: ^8.1.0
+  # drizzle-kit
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
