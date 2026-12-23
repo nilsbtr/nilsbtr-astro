@@ -241,11 +241,13 @@ const total = WORKOUT.exercises.reduce((sum, { sets }) => sum + sets.length, 0);
 <style>
   /* One pixel of the phone, as the app measures it. Everything in it is a multiple of that. */
   .phones {
-    --height: clamp(31rem, 72svh, 48rem);
+    --height: min(clamp(31rem, 72svh, 48rem), var(--fits));
     --rows: 740;
     --dp: calc(var(--height) / var(--rows));
     /* How far the other two stand out to the sides, in widths of theirs. */
     --reach: 0.78;
+    /* The height at which the three of them are as wide as `--room`, the space beside the words. */
+    --fits: calc(var(--room) * var(--rows) / ((412 * 0.84 + 18) * (2 * var(--reach) + 1)));
 
     --app: #f4f5f6;
     --surface: #fff;
@@ -967,6 +969,8 @@ const total = WORKOUT.exercises.reduce((sum, { sets }) => sum + sets.length, 0);
   /* The three of them end where the page does. */
   @media (width >= 78rem) {
     .phones {
+      --room: calc(100vw - var(--gutter) - 35rem);
+
       justify-self: end;
       margin-right: calc(var(--dp) * ((412 * 0.84 + 18) * (var(--reach) + 0.5) - 215));
     }
@@ -980,8 +984,15 @@ const total = WORKOUT.exercises.reduce((sum, { sets }) => sum + sets.length, 0);
     }
   }
 
+  @media (78rem <= width < 88rem) {
+    .phones {
+      --reach: 0.56;
+    }
+  }
+
   @media (60rem <= width < 78rem) {
     .phones {
+      --room: calc((100vw - 2 * var(--gutter) - 3rem) * 1.32 / 2.32 + 1.5rem);
       --reach: 0.52;
     }
   }
