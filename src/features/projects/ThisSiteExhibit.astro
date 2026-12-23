@@ -1,0 +1,681 @@
+---
+import handwriting from "@/assets/handwriting.json";
+import { CLAUSES } from "@/config/navigation";
+
+import Disc from "./Disc.astro";
+
+/** The homepage from top to bottom, by the addresses of its sections. */
+const STOPS = [
+  { id: "", label: "Hi, I'm Nils" },
+  ...CLAUSES.map((clause) => ({ id: clause, label: clause })),
+  { id: "end", label: "Say hi" },
+];
+---
+
+<div class="site" data-this-site>
+  <div class="frame">
+    <Disc />
+    <div class="window" data-window data-glass data-sinks>
+      {/* Where the pen is about to write. It is all one sees while the window is off. */}
+      <svg class="idle" viewBox={handwriting.nils.viewBox.join(" ")} aria-hidden="true">
+        {handwriting.nils.letters.map(({ d }) => (
+          <path d={d} />
+        ))}
+      </svg>
+      {/* Filled in once the dot gets here. A mouse can use it, but not scroll it. */}
+      <div class="view" data-lights-up>
+        <iframe data-page title="The homepage in small" tabindex="-1" inert></iframe>
+        <noscript>
+          <iframe
+            class="still"
+            src="/"
+            title="The homepage in small"
+            loading="lazy"
+            tabindex="-1"
+            inert
+          ></iframe>
+          <style is:inline>
+            [data-side] {
+              visibility: hidden;
+            }
+          </style>
+        </noscript>
+      </div>
+    </div>
+  </div>
+
+  <div class="side" data-side>
+    <p class="hint" data-map-hint>
+      Drag the dot, or pick a stop.
+    </p>
+    <div class="map" data-map>
+      <svg preserveAspectRatio="none" data-route aria-hidden="true"></svg>
+      <i class="here" data-here></i>
+      <i class="map-dot" data-map-dot></i>
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        value="0"
+        step="1"
+        aria-label="Position on the homepage"
+        aria-orientation="vertical"
+        data-position
+      />
+      <ol>
+        {STOPS.map(({ id, label }, index) => (
+          <li style={`--at:${(index / (STOPS.length - 1)) * 100}%`} data-stop={id}>
+            <button type="button">{label}</button>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="controls">
+      <button type="button" class="play" data-play>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="icon-play" d="M7 4.5v15L19.5 12z"></path>
+          <path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"></path>
+        </svg>
+        <span data-play-label>Play</span>
+      </button>
+      {/* The words of the map, where there is no room for them. */}
+      <label class="now">
+        <span class="sr-only">Go to</span>
+        <select data-now>
+          {STOPS.map(({ id, label }) => (
+            <option value={id}>{label}</option>
+          ))}
+        </select>
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M2.5 4.5L6 8l3.5-3.5"></path>
+        </svg>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { onApproach } from "./scripts/wake";
+
+  onApproach("[data-this-site]", async (site) => {
+    (await import("./scripts/this-site")).initThisSite(site);
+  });
+</script>
+
+<style>
+  .site {
+    --window: min(80rem, 100vw - 2 * var(--gutter) - 15rem - var(--gap), 66svh * 1.6);
+    --gap: clamp(1.5rem, 4vw, 5rem);
+
+    display: grid;
+    grid-template-columns: var(--window) minmax(0, 20rem);
+    align-items: stretch;
+    gap: var(--gap);
+    width: 100%;
+  }
+
+  .frame {
+    position: relative;
+  }
+
+  /* At the end the dot becomes the page in there. It is the same dot, so the disc is gone. */
+  .site[data-is-full] :global(.disc) {
+    scale: 0;
+    transition: scale 600ms cubic-bezier(0.5, 0, 0.75, 0.4);
+  }
+
+  .window {
+    /* The size of the window the homepage believes to be in, in pixels. */
+    --page-width: 1280;
+    --page-height: 800;
+
+    position: relative;
+    aspect-ratio: var(--page-width) / var(--page-height);
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 0.9rem;
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+      var(--shadow);
+    transition: translate 1100ms var(--spring);
+  }
+
+  /* The same place as in the homepage, measured there. */
+  .idle {
+    position: absolute;
+    top: 19.2%;
+    left: 3.65%;
+    z-index: -1;
+    width: 66.25%;
+    overflow: visible;
+    fill: none;
+    stroke: rgb(255 255 255 / 0.2);
+    stroke-width: 1.5px;
+  }
+
+  .idle path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* A screen that is off, until the dot turns it on from the middle. */
+  .view {
+    position: absolute;
+    inset: 0;
+    background: var(--background);
+    clip-path: circle(75% at 50% 50%);
+    transition: clip-path 1000ms var(--ease-out) 90ms;
+  }
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--page-width) * 1px);
+    height: calc(var(--page-height) * 1px);
+    transform-origin: 0 0;
+    border: 0;
+    opacity: 0;
+    transition: opacity 250ms;
+  }
+
+  .hint {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+
+  .now {
+    display: none;
+  }
+
+  .controls {
+    display: grid;
+  }
+
+  /* For visitors without scripts. The angle turns two lengths into a plain number. */
+  .still {
+    transform: scale(tan(atan2(var(--window), var(--page-width) * 1px)));
+  }
+
+  .site[data-ready] iframe,
+  .still {
+    opacity: 1;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    transition:
+      opacity 400ms 160ms,
+      translate 900ms var(--spring) 100ms;
+  }
+
+  :global(.motion [data-project]:not([data-awake])) .side {
+    opacity: 0;
+    translate: -1.5rem 0;
+    transition:
+      opacity 250ms,
+      translate 420ms var(--ease-in-out);
+  }
+
+  .map {
+    --strip: clamp(6rem, 7.5vw, 8.5rem);
+
+    position: relative;
+    flex: 1;
+    min-height: 16rem;
+  }
+
+  .map svg {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--strip);
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--dot);
+    stroke-linecap: round;
+  }
+
+  .map svg :global(path) {
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .map svg :global([data-is-scene]) {
+    opacity: 0.6;
+  }
+
+  /* The part of the page that is in the window. */
+  .here {
+    position: absolute;
+    left: -0.35rem;
+    top: 0;
+    width: calc(var(--strip) + 0.7rem);
+    border-radius: 0.3rem;
+    background: color-mix(in oklab, var(--dot) 14%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--dot) 55%, transparent);
+    pointer-events: none;
+    transition: box-shadow 200ms;
+  }
+
+  .map:has(input:hover) .here {
+    box-shadow: inset 0 0 0 1.5px var(--dot);
+  }
+
+  .map-dot {
+    --size: 0.8rem;
+
+    position: absolute;
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--dot);
+    pointer-events: none;
+    /* It comes over from the window, see the script. */
+    visibility: hidden;
+  }
+
+  .site[data-has-dot] .map-dot {
+    visibility: visible;
+  }
+
+  /* It can be taken, until someone has. */
+  .site[data-has-dot]:not([data-is-touched]) .map-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px var(--dot);
+    opacity: 0;
+    animation: take-me 1.8s var(--ease-out) 600ms 3;
+  }
+
+  @keyframes take-me {
+    from {
+      scale: 1;
+      opacity: 0;
+    }
+
+    35% {
+      opacity: 1;
+    }
+
+    to {
+      scale: 2.6;
+      opacity: 0;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0 auto 0 -0.35rem;
+    width: calc(var(--strip) + 0.7rem);
+    height: 100%;
+    margin: 0;
+    writing-mode: vertical-lr;
+    opacity: 0;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  input:active {
+    cursor: grabbing;
+  }
+
+  .map:has(input:focus-visible) .here {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ol {
+    position: absolute;
+    inset: 0 0 0 calc(var(--strip) + 1.1rem);
+    /* Nobody knows where the words belong until the page is there. */
+    opacity: 0;
+    transition: opacity 300ms;
+  }
+
+  .site[data-ready] ol {
+    opacity: 1;
+  }
+
+  li {
+    position: absolute;
+    top: var(--at);
+    translate: 0 -50%;
+  }
+
+  /* From the line to its word. */
+  li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.35rem);
+    width: 0.5rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.35;
+    transition:
+      width 350ms var(--ease-out),
+      background-color 200ms;
+  }
+
+  li[data-is-current]::before {
+    width: 0.9rem;
+    background: var(--dot);
+    opacity: 1;
+  }
+
+  li button {
+    padding-block: 0.35rem;
+    color: var(--muted-foreground);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition: color 200ms;
+  }
+
+  li button:hover,
+  li[data-is-current] button {
+    color: var(--foreground);
+  }
+
+  .play {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border: 1px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+    border-radius: 99px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition:
+      scale 300ms var(--ease-out),
+      border-color 200ms;
+  }
+
+  .play:hover {
+    border-color: var(--foreground);
+  }
+
+  .play:active {
+    scale: 0.97;
+  }
+
+  .play svg {
+    width: 1.1rem;
+    fill: currentColor;
+  }
+
+  .play[data-is-playing] .icon-play,
+  .play:not([data-is-playing]) .icon-pause {
+    display: none;
+  }
+
+  /* The window needs the room. The words of the map move into a menu below it. */
+  @media (width < 60rem) {
+    .site {
+      --rail: 3.25rem;
+      --between: 0.6rem;
+      --window: calc(100vw - 2 * var(--gutter) - var(--rail) - var(--between));
+      /* The disc and the dot aim at the middle of the whole thing. */
+      --shift: calc((var(--rail) + var(--between)) / 2);
+      --disc-left: calc(50% + var(--shift));
+      --wake-x: calc(50% + var(--shift));
+
+      grid-template-columns: var(--window) var(--rail);
+      gap: var(--between);
+      width: 100%;
+    }
+
+    .window {
+      --page-width: 900;
+      --page-height: 640;
+    }
+
+    .idle {
+      top: 17.6%;
+      width: 75.4%;
+    }
+
+    .side {
+      display: contents;
+    }
+
+    .map,
+    .controls {
+      transition: opacity 400ms 160ms;
+    }
+
+    :global(.motion [data-project]:not([data-awake])) :is(.map, .controls) {
+      opacity: 0;
+      transition: opacity 250ms;
+    }
+
+    .hint,
+    li button {
+      display: none;
+    }
+
+    .map {
+      --strip: 1.35rem;
+
+      min-height: 0;
+      margin: 0.9rem 0.65rem 0.9rem 0.95rem;
+    }
+
+    .map::before {
+      content: "";
+      position: absolute;
+      inset: -0.9rem -0.65rem -0.9rem -0.95rem;
+      z-index: -1;
+      border-radius: 0.9rem;
+      background: var(--background);
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+        var(--shadow);
+    }
+
+    input {
+      inset: 0 auto 0 -0.95rem;
+      width: var(--rail);
+    }
+
+    .map-dot {
+      --size: 0.95rem;
+    }
+
+    ol {
+      left: calc(var(--strip) + 0.95rem);
+      /* Only marks are left of it, and they lie on what can be dragged. */
+      pointer-events: none;
+    }
+
+    .controls {
+      display: flex;
+      grid-column: 1 / 3;
+      justify-content: space-between;
+      min-height: 3rem;
+      border-radius: 0.9rem;
+      background: var(--background);
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+        var(--shadow);
+    }
+
+    .play {
+      padding-inline: 1rem 1.25rem;
+      border: 0;
+    }
+
+    .now {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .now:has(:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: -2px;
+      border-radius: 0.9rem;
+    }
+
+    .now svg {
+      position: absolute;
+      right: 1rem;
+      width: 0.75rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+
+    select {
+      height: 100%;
+      padding: 0 2.25rem 0 1rem;
+      appearance: none;
+      background: none;
+      outline: none;
+      /* Safari zooms in on anything smaller. */
+      font-size: 1rem;
+      text-align: right;
+      text-align-last: right;
+      color: var(--foreground);
+    }
+
+    option {
+      background: var(--background);
+    }
+  }
+
+  /* No room beside the window either: the map lies flat, between the button and the menu. */
+  @media (width < 40rem) {
+    .site {
+      --window: calc(100vw - 2 * var(--gutter));
+      --shift: 0rem;
+
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .window {
+      --page-width: 390;
+      --page-height: 660;
+    }
+
+    .idle {
+      top: 24.7%;
+      left: 4.8%;
+      width: 89.7%;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      min-height: 3.25rem;
+      border-radius: 0.9rem;
+      background: var(--background);
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--foreground) 16%, transparent),
+        var(--shadow);
+    }
+
+    .controls {
+      display: contents;
+    }
+
+    .play {
+      order: 1;
+      width: 3rem;
+      padding: 0;
+    }
+
+    .play span {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    .map {
+      order: 2;
+      align-self: stretch;
+      margin: 0 0.75rem 0 0.25rem;
+    }
+
+    .map svg,
+    .here {
+      display: none;
+    }
+
+    .map::before {
+      inset: calc(50% - 1.5px) 0 auto;
+      z-index: 0;
+      height: 3px;
+      border-radius: 1px;
+      background: color-mix(in oklab, var(--dot) 45%, var(--background));
+      box-shadow: none;
+    }
+
+    ol {
+      inset: 0;
+    }
+
+    li {
+      top: 50%;
+      left: var(--at);
+      translate: 0 0;
+    }
+
+    li::before {
+      top: -0.3rem;
+      right: auto;
+      left: -0.5px;
+      width: 1px;
+      height: 0.6rem;
+    }
+
+    li[data-is-current]::before {
+      width: 1px;
+    }
+
+    .map-dot {
+      --size: 1.1rem;
+
+      top: calc(50% - var(--size) / 2);
+    }
+
+    /* Without motion nothing brings it over, but it is all there is to drag. */
+    :global(html:not(.motion)) .map-dot {
+      visibility: visible;
+    }
+
+    input {
+      inset: 0 -0.5rem;
+      width: calc(100% + 1rem);
+      writing-mode: horizontal-tb;
+      /* Whoever scrolls the page may start here, too. */
+      touch-action: pan-y;
+    }
+
+    .map:has(input:focus-visible) {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+      border-radius: 0.3rem;
+    }
+
+    .now {
+      order: 3;
+      height: 3.25rem;
+    }
+
+    select {
+      padding-left: 0.25rem;
+    }
+  }
+</style>

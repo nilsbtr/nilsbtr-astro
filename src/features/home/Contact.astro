@@ -1,0 +1,306 @@
+---
+import Footer from "@/components/site/Footer.astro";
+import { CLAUSES, type Clause } from "@/config/navigation";
+import { SOCIALS, socialHref } from "@/config/social";
+
+import Handwriting from "./Handwriting.astro";
+
+const contacts = SOCIALS.filter((social) => social.isForMessages);
+/** The sentence once more in short. Every clause leads back to its scene. */
+const RECAP: Record<Clause, [before: string, link: string]> = {
+  writing: ["writing", "TypeScript and Go"],
+  training: ["training at the", "gym"],
+  listening: ["listening to", "music"],
+  fussing: ["fussing over the", "small details"],
+};
+const recap = CLAUSES.map((clause, index) => {
+  const [before, link] = RECAP[clause];
+  const joint = index === 0 ? " " : index === CLAUSES.length - 1 ? ", and " : ", ";
+  return { clause, before: `${joint}${before} `, link };
+});
+---
+
+<section class="contact" data-contact aria-labelledby="contact-title">
+  <div class="inner">
+    <div>
+      <h2 id="contact-title" class="sr-only">
+        Say hi.
+      </h2>
+      <Handwriting word="sayHi" animate hasLanding pace={0.47} class="say-hi" />
+      <p class="sentence" style="--step:5">
+        I'm Nils. I spend my days
+        {recap.map(({ clause, before, link }) => (
+          <Fragment>
+            {before}
+            <a class="link" href={`#${clause}`}>
+              {link}
+            </a>
+          </Fragment>
+        ))}{" "}
+        that make software feel considered.
+      </p>
+    </div>
+
+    <div>
+      <ul>
+        {contacts.map((social, index) => (
+          <li style={`--step:${index}`}>
+            <a href={social.href} rel="me noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={social.icon} />
+              </svg>
+              <span class="name">{social.name}</span>
+              <span class="handle">{social.handle}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="elsewhere" style="--step:4">
+        Or just look around: code on{" "}
+        <a class="link" href={socialHref("GitHub")} rel="me noopener">
+          GitHub
+        </a>
+        , playlists on{" "}
+        <a class="link" href={socialHref("Spotify")} rel="me noopener">
+          Spotify
+        </a>{" "}
+        and my listening history on{" "}
+        <a class="link" href={socialHref("stats.fm")} rel="me noopener">
+          stats.fm
+        </a>
+        .
+      </p>
+    </div>
+  </div>
+  <div class="foot" style="--step:6">
+    <Footer />
+  </div>
+</section>
+
+<style>
+  .contact {
+    --ring: var(--ink);
+    --handwriting-dot: var(--ink);
+    --foreground: var(--ink);
+    --background: var(--sand);
+    --muted-foreground: color-mix(in oklab, var(--ink) 76%, var(--sand));
+
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: var(--sand);
+    color: var(--ink);
+  }
+
+  /*
+   * It lies over the last scene, unseen, and shows itself once the full stop
+   * has filled the window. That way nobody scrolls through an empty page.
+   */
+  :global(.journey) .contact {
+    margin-top: -100svh;
+    /* As tall as the window gets once a phone hides its toolbars, or it could never fill it. */
+    min-height: 100lvh;
+  }
+
+  /* It takes over from the sand at once, but fades on the way back. */
+  :global(.journey) .contact:not([data-shown]) {
+    opacity: 0;
+    transition: opacity 160ms;
+    pointer-events: none;
+  }
+
+  .contact ::selection {
+    background: var(--ink);
+    color: var(--sand);
+  }
+
+  .inner {
+    flex: 1;
+    display: grid;
+    --gap: clamp(2rem, 7vw, 8rem);
+
+    /* The right column begins where it does in the scenes. */
+    grid-template-columns: calc(54vw - var(--gutter) - var(--gap)) minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem var(--gap);
+    padding: calc(var(--header-height) + 1.5rem) var(--gutter) 1.5rem;
+  }
+
+  .say-hi {
+    width: min(100%, 48rem);
+  }
+
+  /* The pen waits until the reader gets here. */
+  :global(.motion) .contact:not([data-seen]) .say-hi :global(:is(path, g, circle)) {
+    animation-play-state: paused;
+  }
+
+  /* First the pen on bare sand. As it finishes, the lines are drawn and the names follow. */
+  :global(.journey) .contact :is(li, .sentence, .elsewhere, .foot) {
+    transition: opacity 400ms calc(var(--step, 0) * 65ms + 950ms);
+  }
+
+  /* A question can wait until the sentence has its full stop. */
+  :global(.journey) .contact[data-seen] :global(.consent) {
+    animation: ask 500ms 1900ms backwards;
+  }
+
+  :global(.journey) .contact:not([data-seen]) :global(.consent) {
+    opacity: 0;
+  }
+
+  @keyframes ask {
+    from {
+      opacity: 0;
+    }
+  }
+
+  :global(.journey) .contact li::after {
+    transition: scale 550ms var(--ease-out) calc(var(--step) * 65ms + 850ms);
+  }
+
+  :global(.journey) .contact:not([data-seen]) :is(li, .sentence, .elsewhere, .foot) {
+    opacity: 0;
+    transition: none;
+  }
+
+  :global(.journey) .contact:not([data-seen]) li::after {
+    scale: 0 1;
+    transition: none;
+  }
+
+  .sentence {
+    max-width: 27em;
+    margin-top: 1.6em;
+    font-size: clamp(1.125rem, 1.55vw, 1.625rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  li {
+    position: relative;
+  }
+
+  li::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: rgb(20 20 18 / 0.28);
+    transform-origin: left;
+  }
+
+  li:hover::after {
+    background: var(--ink);
+  }
+
+  li a {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    gap: clamp(0.9rem, 1.5vw, 1.6rem);
+    padding-block: 0.42em;
+    font-size: clamp(2rem, 3.7vw, 4rem);
+    line-height: 1.2;
+    transition: padding-left 450ms var(--ease-out);
+  }
+
+  li a:hover {
+    padding-left: 0.25em;
+  }
+
+  li svg {
+    width: 0.92em;
+    fill: currentColor;
+  }
+
+  .elsewhere {
+    max-width: 27em;
+    margin-top: 1.4em;
+    font-size: clamp(1.0625rem, 1.35vw, 1.4rem);
+    line-height: 1.5;
+  }
+
+  .name {
+    font-weight: 560;
+    font-stretch: 108%;
+    letter-spacing: -0.025em;
+  }
+
+  .handle {
+    justify-self: end;
+    font-size: clamp(1rem, 1.3vw, 1.375rem);
+    color: var(--muted-foreground);
+  }
+
+  @media (max-height: 34rem) {
+    .inner {
+      gap: 0.5rem var(--gap);
+      padding-block: calc(var(--header-height) + 0.25rem) 0;
+    }
+
+    .say-hi {
+      width: min(100%, 44svh);
+    }
+
+    .sentence,
+    .elsewhere {
+      margin-top: 0.7em;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    li a {
+      padding-block: 0.25em;
+      font-size: clamp(1.25rem, 6svh, 2rem);
+    }
+  }
+
+  @media (max-width: 62rem) and (min-height: 34rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: center;
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .say-hi {
+      width: min(76%, 32svh);
+    }
+
+    .sentence {
+      margin-top: 0.9em;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .inner {
+      gap: 1rem;
+      padding-top: calc(var(--header-height) + 0.25rem);
+      padding-bottom: 0.5rem;
+    }
+
+    li a {
+      padding-block: 0.36em;
+      font-size: 1.625rem;
+    }
+
+    /* The page begins and ends with the name already. */
+    .foot :global(.row > p) {
+      display: none;
+    }
+
+    .elsewhere {
+      margin-top: 1em;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .handle {
+      font-size: 0.9375rem;
+    }
+  }
+</style>

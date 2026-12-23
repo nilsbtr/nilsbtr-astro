@@ -1,0 +1,8 @@
+.astro
+.vercel
+dist
+drizzle/meta
+node_modules
+pnpm-lock.yaml
+src/assets/spring.go
+src/assets/handwriting.json

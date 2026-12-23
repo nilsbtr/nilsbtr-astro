@@ -1,0 +1,111 @@
+---
+import { siteConfig } from "@/config/site";
+import { SOCIALS } from "@/config/social";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Keeps the page out of search engines. */
+  noindex?: boolean;
+  /** Addresses of the page in other languages, keyed by language. */
+  alternates?: Record<string, string>;
+  /** Schema.org type of the page. */
+  pageType?: "ProfilePage" | "WebPage" | "CollectionPage";
+  /** What the page is about, as schema.org sees it. A profile page is about the person. */
+  mainEntity?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  noindex = false,
+  alternates,
+  pageType = "WebPage",
+  mainEntity,
+} = Astro.props;
+
+const fullTitle = title ? `${title} | ${siteConfig.name}` : `${siteConfig.name}, developer`;
+const canonical = new URL(
+  Astro.url.pathname.replace(/(.)\/$/, "$1").replace(/\.html$/, ""),
+  Astro.site
+);
+const image = new URL("/og.png", Astro.site);
+const home = new URL("/", Astro.site).href;
+
+const graph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${home}#person`,
+      name: siteConfig.name,
+      alternateName: siteConfig.handle,
+      url: home,
+      jobTitle: "Developer",
+      nationality: { "@type": "Country", name: "Germany" },
+      knowsAbout: ["TypeScript", "Go", "Python", "Web development"],
+      sameAs: SOCIALS.map((social) => social.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${home}#website`,
+      url: home,
+      name: siteConfig.name,
+      alternateName: siteConfig.handle,
+      publisher: { "@id": `${home}#person` },
+    },
+    {
+      "@type": pageType,
+      "@id": `${canonical.href}#page`,
+      url: canonical.href,
+      name: fullTitle,
+      description,
+      isPartOf: { "@id": `${home}#website` },
+      ...(pageType === "ProfilePage"
+        ? { mainEntity: { "@id": `${home}#person` } }
+        : { about: { "@id": `${home}#person` } }),
+      ...(mainEntity && { mainEntity }),
+    },
+    ...(canonical.pathname === "/"
+      ? []
+      : [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: home },
+              { "@type": "ListItem", position: 2, name: title, item: canonical.href },
+            ],
+          },
+        ]),
+  ],
+};
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="author" content={siteConfig.name} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+{!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
+{!noindex && <link rel="canonical" href={canonical} />}
+{alternates &&
+  Object.entries(alternates).map(([lang, href]) => (
+    <link rel="alternate" hreflang={lang} href={new URL(href, Astro.site)} />
+  ))}
+
+<meta property="og:type" content={pageType === "ProfilePage" ? "profile" : "website"} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content={siteConfig.locale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content="The name Nils, handwritten in off-white on warm black, ending in a sand-colored full stop."
+/>
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:creator" content={siteConfig.twitterHandle} />
+
+{!noindex && <script type="application/ld+json" is:inline set:html={JSON.stringify(graph)} />}

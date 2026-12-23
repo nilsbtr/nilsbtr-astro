@@ -1,0 +1,187 @@
+---
+import { BAR, FLOOR_Y, WIDTH } from "./barbell";
+
+/** Plates of one side, from the collar outward: distance from the bar's end and size. */
+const PLATES = [
+  { x: 212, width: 34, height: 330, label: "20" },
+  { x: 178, width: 34, height: 330, label: "20" },
+  { x: 146, width: 30, height: 236, label: "10" },
+];
+const MIDDLE = WIDTH / 2;
+---
+
+<div class="stage">
+  <svg
+    class="barbell"
+    data-barbell
+    viewBox={`0 0 ${WIDTH} ${FLOOR_Y + 1}`}
+    preserveAspectRatio="xMidYMax meet"
+    aria-hidden="true"
+  >
+    <line class="floor" data-floor x1="-3000" x2="4200" y1={FLOOR_Y} y2={FLOOR_Y}></line>
+    <path class="leg" data-leg d={`M${MIDDLE} ${FLOOR_Y}V${FLOOR_Y}`}></path>
+    <path
+      class="bar"
+      data-bar
+      d={`M${BAR.start} ${BAR.y} Q${MIDDLE} ${BAR.y} ${WIDTH - BAR.start} ${BAR.y}`}
+      stroke-width={BAR.thickness}
+    ></path>
+    {[-1, 1].map((side) =>
+      PLATES.map((plate, index) => {
+        const x = side < 0 ? plate.x : WIDTH - plate.x;
+        return (
+          <g data-plate data-side={side} data-index={index} data-x={x}>
+            <rect
+              x={x - plate.width / 2}
+              y={BAR.y - plate.height / 2}
+              width={plate.width}
+              height={plate.height}
+              rx="9"
+            />
+            <text x={x} y={BAR.y - plate.height / 2 + 34}>
+              {plate.label}
+            </text>
+          </g>
+        );
+      })
+    )}
+    {[-1, 1].map((side) => {
+      const x = side < 0 ? 240 : WIDTH - 240;
+      return (
+        <rect
+          class="collar"
+          data-collar
+          data-side={side}
+          data-x={x}
+          x={x - 7}
+          y={BAR.y - 24}
+          width="14"
+          height="48"
+          rx="5"
+        />
+      );
+    })}
+  </svg>
+
+  <h2 class="display phrase">
+    training at the{" "}
+    <span class="load" data-load>
+      gym,
+    </span>
+  </h2>
+
+  <div class="row" data-gym-controls>
+    <button type="button" class="pill" data-rep>
+      One more rep
+    </button>
+    <p class="aside" role="status" data-reps>
+      The bar won't lift itself.
+    </p>
+  </div>
+</div>
+
+<style>
+  .stage {
+    --phrase-size: clamp(2.4rem, min(8.4vw, 17svh), 9rem);
+
+    /* The dot leaves behind the plates, not across them. */
+    z-index: 3;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+
+  /* The bar needs the space above it on its way up. */
+  .barbell {
+    align-self: end;
+    width: 100%;
+    height: min(50svh, 40vw);
+    overflow: visible;
+  }
+
+  .phrase {
+    margin-top: 0.22em;
+  }
+
+  .load {
+    display: inline-block;
+    font-weight: 800;
+    font-stretch: 125%;
+  }
+
+  .floor {
+    stroke: color-mix(in oklab, var(--foreground) 30%, transparent);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* What the dot pushes itself up with. */
+  .leg {
+    fill: none;
+    stroke: var(--dot);
+    stroke-width: 4;
+    vector-effect: non-scaling-stroke;
+    visibility: hidden;
+  }
+
+  .bar {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-linecap: round;
+  }
+
+  [data-plate] rect {
+    fill: var(--foreground);
+    stroke: var(--background);
+    stroke-width: 4;
+  }
+
+  [data-plate] text {
+    fill: var(--background);
+    font-size: 17px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .collar {
+    fill: var(--foreground);
+    stroke: var(--background);
+    stroke-width: 4;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: clamp(0.75rem, 3.2vh, 2rem);
+  }
+
+  @media (max-height: 34rem) {
+    .barbell {
+      height: min(36svh, 40vw);
+    }
+  }
+
+  @media (max-width: 52rem) and (min-height: 34rem) {
+    .stage {
+      --phrase-size: clamp(2.4rem, 10.4vw, 5rem);
+    }
+
+    /* Room below lifts the bar into the middle of a tall window. */
+    :global(.track) > .stage {
+      padding-bottom: 11svh;
+    }
+
+    .barbell {
+      width: calc(100% + var(--gutter) * 2);
+      height: 46svh;
+      margin-inline: calc(var(--gutter) * -1);
+    }
+  }
+
+  @media (max-width: 52rem) and (min-height: 48rem) {
+    :global(.track) > .stage {
+      padding-bottom: 19svh;
+    }
+  }
+</style>

@@ -1,0 +1,10 @@
+/* What the two privacy pages need on top of `site.css`. Their texts are set with utilities. */
+
+/* A layer of its own, so these win over the utilities in there, whichever file comes first. */
+@layer theme, base, components, utilities, legal;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(legal) source(none);
+@reference "./theme.css";
+
+@source "../pages/{datenschutz,privacy}.astro";
+@source "../features/legal";

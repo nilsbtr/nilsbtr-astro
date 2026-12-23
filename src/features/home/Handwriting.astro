@@ -1,0 +1,159 @@
+---
+import handwriting from "@/assets/handwriting.json";
+
+/**
+ * A handwritten word, drawn the way a pen would: thick strokes follow each
+ * letter's centerline and are clipped to its outline. With `animate` set, CSS
+ * draws the strokes one after the other.
+ */
+interface Props {
+  word: "nils" | "sayHi";
+  animate?: boolean;
+  /** Seconds to wait before the pen touches the paper. */
+  delay?: number;
+  /** Lets the full stop land after the last stroke. */
+  hasLanding?: boolean;
+  /** Multiplies the time every stroke takes. */
+  pace?: number;
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+// `rest` carries the attribute that scoped styles of the parent rely on.
+const {
+  word,
+  animate = false,
+  hasLanding = false,
+  delay = 0,
+  pace = 1,
+  class: className,
+  ...rest
+} = Astro.props;
+const { viewBox, width, letters, dot } = handwriting[word];
+
+let clock = delay;
+const drawn = letters.map((letter, index) => ({
+  id: `${word}-${index}`,
+  outline: letter.d,
+  strokes: letter.strokes.map(([d, seconds]) => {
+    const duration = Number(seconds) * pace;
+    const start = clock;
+    clock += duration + 0.05 * pace;
+    return { d: String(d), start, duration };
+  }),
+}));
+---
+
+<svg
+  viewBox={viewBox.join(" ")}
+  class:list={[
+    "handwriting",
+    { "handwriting-animate": animate, "handwriting-lands": hasLanding },
+    className,
+  ]}
+  style={`--written:${clock.toFixed(2)}s`}
+  aria-hidden="true"
+  focusable="false"
+  {...rest}
+>
+  <defs>
+    {drawn.map(({ id, outline }) => (
+      <clipPath id={id}>
+        <path d={outline} />
+      </clipPath>
+    ))}
+  </defs>
+  {drawn.map(({ id, strokes }, index) => (
+    <g clip-path={`url(#${id})`} style={`--from-stop:${drawn.length - 1 - index}`}>
+      {strokes.map(({ d, start, duration }) => (
+        <path
+          d={d}
+          pathLength="1"
+          stroke-width={width}
+          style={`--start:${start.toFixed(2)}s;--duration:${duration.toFixed(2)}s`}
+        />
+      ))}
+    </g>
+  ))}
+  <circle class="handwriting-dot" cx={dot.cx} cy={dot.cy} r={dot.r}></circle>
+</svg>
+
+<style>
+  .handwriting {
+    display: block;
+    overflow: visible;
+  }
+
+  .handwriting g path {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .handwriting-dot {
+    fill: var(--handwriting-dot, var(--dot));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .handwriting-animate g path {
+      stroke-dasharray: 1 1.2;
+      animation: write var(--duration) cubic-bezier(0.45, 0.1, 0.4, 0.95) var(--start) backwards;
+    }
+  }
+
+  /* The first stroke is already under way when the page appears. */
+  @media (prefers-reduced-motion: no-preference) {
+    .handwriting-animate g:first-of-type path:first-child {
+      animation-timing-function: cubic-bezier(0.2, 0.45, 0.4, 0.95);
+    }
+  }
+
+  /* The full stop comes last, and the letters feel it. */
+  @media (prefers-reduced-motion: no-preference) {
+    .handwriting-lands .handwriting-dot {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: land 460ms var(--written) backwards;
+    }
+
+    .handwriting-lands g {
+      animation: nudge 480ms ease-in-out calc(var(--written) + 150ms + var(--from-stop) * 45ms)
+        backwards;
+    }
+  }
+
+  @keyframes land {
+    0% {
+      transform: translateY(-420%);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+    }
+    12% {
+      opacity: 1;
+    }
+    36% {
+      transform: scale(1.22, 0.68);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+    }
+    68% {
+      transform: translateY(-26%) scale(0.96, 1.05);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+    }
+  }
+
+  @keyframes nudge {
+    40% {
+      transform: translateY(-1.6%);
+    }
+  }
+
+  @keyframes write {
+    from {
+      stroke-dashoffset: 1.1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>

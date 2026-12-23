@@ -1,0 +1,92 @@
+---
+import Mark from "./Mark.astro";
+import type { Tech } from "./types";
+
+interface Props {
+  tech: Tech;
+}
+
+const { tech } = Astro.props;
+const Tag = tech.href ? "a" : "div";
+---
+
+<li>
+  <Tag class="tool" href={tech.href} rel={tech.href ? "noopener" : undefined} data-tool>
+    <Mark mark={tech.mark} class="mark" />
+    <span class="name">
+      {tech.name}
+      {tech.badge && <small>{tech.badge}</small>}
+    </span>
+    <span class="description">{tech.description}</span>
+  </Tag>
+</li>
+
+<style>
+  li {
+    border-bottom: 1px solid var(--border);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+
+  .tool {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 13rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 0 1.25rem;
+    padding-block: 1.05rem;
+  }
+
+  .tool > :global(.mark) {
+    width: 1.6rem;
+    height: 1.6rem;
+    transition: scale 450ms cubic-bezier(0.34, 1.7, 0.5, 1);
+  }
+
+  a:hover > :global(.mark) {
+    scale: 1.22;
+  }
+
+  .name {
+    font-size: 1.25rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+
+  .description {
+    color: var(--muted-foreground);
+    transition: color 200ms;
+  }
+
+  a:hover .name {
+    text-decoration: underline;
+    text-decoration-color: var(--dot);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+  }
+
+  a:hover .description {
+    color: var(--foreground);
+  }
+
+  small {
+    margin-left: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 40rem) {
+    .tool {
+      grid-template-columns: 1.75rem 1fr;
+    }
+
+    .description {
+      grid-column: 2;
+      font-size: 1rem;
+    }
+  }
+</style>

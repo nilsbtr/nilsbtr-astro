@@ -1,0 +1,32 @@
+---
+import Footer from "@/components/site/Footer.astro";
+import Header from "@/components/site/Header.astro";
+import "@/styles/account.css";
+
+import Base from "./Base.astro";
+
+/** Frame of the pages around an account. They are not meant to be found through search. */
+interface Props {
+  title: string;
+  /** Forms bring a title as large as those of the public pages; settings and tables don't. */
+  layout?: "form" | "page";
+}
+
+const { title, layout = "page" } = Astro.props;
+---
+
+<Base title={title} noindex bodyClass="flex min-h-dvh flex-col">
+  <Header />
+  <main
+    id="content"
+    tabindex="-1"
+    class:list={[
+      "flex flex-1 flex-col outline-none",
+      layout === "form" &&
+        "px-(--gutter) pt-[calc(var(--header-height)+2.5rem)] pb-16 sm:pt-[calc(var(--header-height)+clamp(2.5rem,11vh,7rem))]",
+    ]}
+  >
+    <slot />
+  </main>
+  <Footer />
+</Base>

@@ -1,0 +1,25 @@
+---
+/** What the line is drawn on that the dot leaves behind, see `lib/motion/line.ts`. As tall as the page. */
+interface Props {
+  class?: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<svg class:list={["thread", className]} data-thread aria-hidden="true" {...rest}></svg>
+
+<style>
+  .thread {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--dot);
+    stroke-width: clamp(2px, var(--thickness, 0.22vw), 4px);
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,120 @@
+---
+import Handwriting from "./Handwriting.astro";
+---
+
+<section class="hero" data-hero>
+  <h1>
+    <span class="greeting">Hi, I'm</span>
+    <span class="sr-only">Nils.</span>
+    <Handwriting word="nils" animate pace={0.54} class="name" />
+  </h1>
+
+  <div class="opening">
+    <p class="display lead" data-lead>
+      I spend my days
+    </p>
+    <div class="bio">
+      <p>A developer from Germany.</p>
+      <p class="links">
+        <a class="link" href="/projects">
+          What I've built
+        </a>
+        <a class="link" href="/stack">
+          What I build with
+        </a>
+        <a class="link" href="/social">
+          Where to find me
+        </a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100svh;
+    padding: calc(var(--header-height) + 1vh) var(--gutter) clamp(1.75rem, 5vh, 3.5rem);
+  }
+
+  h1 {
+    margin-block: auto;
+  }
+
+  .greeting {
+    display: block;
+    margin-left: 0.05em;
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    font-weight: 450;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .name {
+    /* As large as the window allows, in either direction. */
+    width: min(100%, 106svh, 96rem);
+    margin-top: clamp(0.5rem, 1.6vh, 1.25rem);
+    margin-left: -0.35vw;
+  }
+
+  .opening {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 27vw);
+    align-items: end;
+    gap: 1.5rem 3rem;
+  }
+
+  .lead {
+    font-size: var(--phrase-size);
+  }
+
+  .bio {
+    font-size: clamp(1.0625rem, 1.4vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--muted-foreground);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .bio .link {
+    color: var(--foreground);
+  }
+
+  @media (max-height: 34rem) {
+    .name {
+      width: min(100%, 74svh);
+    }
+  }
+
+  @media (max-width: 52rem) and (min-height: 34rem) {
+    .hero {
+      justify-content: center;
+      gap: clamp(3rem, 9svh, 5rem);
+    }
+
+    h1 {
+      margin-block: 0;
+    }
+
+    .opening {
+      grid-template-columns: 1fr;
+    }
+
+    /* Leaves the margin to the line that runs down beside it. */
+    .bio {
+      max-width: 19rem;
+    }
+
+    .name {
+      width: min(100%, 60svh);
+    }
+  }
+</style>

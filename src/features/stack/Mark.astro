@@ -1,0 +1,44 @@
+---
+/** A technology's logo, or its initials where there is none. Decorative: the name stands beside it. */
+interface Props {
+  mark: {
+    /** Outline of the logo on a 24 by 24 grid. */
+    path?: string;
+    initials?: string;
+  };
+  class?: string;
+}
+
+const { mark, class: className } = Astro.props;
+---
+
+{mark.path ? (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={className}>
+    <path d={mark.path} />
+  </svg>
+) : (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class={className}>
+    <rect
+      x="1"
+      y="1"
+      width="22"
+      height="22"
+      rx="5.5"
+      fill="none"
+      stroke="currentColor"
+      stroke-opacity="0.3"
+      stroke-width="1.2"
+    />
+    <text
+      x="12"
+      y="12.5"
+      text-anchor="middle"
+      dominant-baseline="central"
+      font-size={(mark.initials ?? "").length > 2 ? 9 : 11}
+      font-weight="650"
+      letter-spacing="-0.4"
+    >
+      {mark.initials}
+    </text>
+  </svg>
+)}

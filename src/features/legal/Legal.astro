@@ -1,0 +1,190 @@
+---
+import PageIntro from "@/components/site/PageIntro.astro";
+import ReadingNav from "@/components/site/ReadingNav.astro";
+
+import { SectionContent } from "./components/blocks";
+import type { LegalText } from "./types";
+
+/** A legal text: title, date and language, then the sections beside their contents. */
+type Props = LegalText;
+
+const LABELS = {
+  de: { contents: "Inhalt", updated: "Stand" },
+  en: { contents: "Contents", updated: "Last updated" },
+} as const;
+
+const { lang, title, description, updated, alternate, sections } = Astro.props;
+const labels = LABELS[lang];
+const date = new Intl.DateTimeFormat(lang === "de" ? "de-DE" : "en-GB", {
+  dateStyle: "long",
+  timeZone: "Europe/Berlin",
+}).format(updated);
+---
+
+<PageIntro title={title}>
+  <p>{description}</p>
+  <p class="meta">
+    <span>
+      {labels.updated}: <time datetime={updated.toISOString().slice(0, 10)}>{date}</time>
+    </span>
+    <a class="link" href={alternate.href} hreflang={alternate.lang} lang={alternate.lang}>
+      {alternate.label}
+    </a>
+  </p>
+  <slot name="notice" />
+</PageIntro>
+
+<div class="legal">
+  <details class="contents-small">
+    <summary>{labels.contents}</summary>
+    <ul>
+      {sections.map(({ id, title }) => (
+        <li>
+          <a href={`#${id}`}>{title}</a>
+        </li>
+      ))}
+    </ul>
+  </details>
+
+  <ReadingNav label={labels.contents} sections={sections} class="contents" />
+
+  <div class="sections">
+    {sections.map(({ id, title, content }) => (
+      <section id={id} aria-labelledby={`${id}-title`}>
+        <h2 id={`${id}-title`}>{title}</h2>
+        <div class="text">
+          <SectionContent content={content} />
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { followReading } from "@/components/site/scripts/follow-reading";
+
+  import { initConsentStatus } from "./scripts/consent-status";
+
+  initConsentStatus();
+  followReading(document.querySelector("[data-reading-nav]")!);
+</script>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin-top: 1rem;
+    font-size: 0.9375rem;
+  }
+
+  .meta a {
+    color: var(--foreground);
+  }
+
+  .legal {
+    display: grid;
+    gap: 2.5rem;
+    padding: 0 var(--gutter) clamp(5rem, 14vh, 9rem);
+  }
+
+  .sections {
+    display: grid;
+    gap: clamp(3rem, 7vh, 4.5rem);
+    min-width: 0;
+    max-width: 42rem;
+  }
+
+  h2 {
+    font-size: 1.625rem;
+    font-weight: 600;
+    font-stretch: 106%;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .text {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+  }
+
+  .text :global(strong) {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .contents-small {
+    max-width: 42rem;
+    border-block: 1px solid var(--border);
+  }
+
+  .contents-small summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1rem;
+    font-weight: 600;
+    list-style: none;
+  }
+
+  .contents-small summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .contents-small summary::after {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.3rem;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+    transition:
+      rotate 240ms var(--ease-out),
+      translate 240ms var(--ease-out);
+  }
+
+  .contents-small[open] summary::after {
+    rotate: 225deg;
+    translate: 0 0.15rem;
+  }
+
+  .contents-small ul {
+    padding-bottom: 1rem;
+  }
+
+  .contents-small a {
+    display: block;
+    padding-block: 0.4rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (min-width: 64rem) {
+    .legal {
+      grid-template-columns: minmax(14rem, 1fr) minmax(0, 2.4fr);
+      gap: 4rem;
+    }
+
+    .contents-small {
+      display: none;
+    }
+
+    .contents {
+      display: block;
+      font-size: 0.9375rem;
+      line-height: 1.35;
+    }
+
+    .contents :global(a) {
+      padding-block: 0.36rem;
+    }
+  }
+</style>

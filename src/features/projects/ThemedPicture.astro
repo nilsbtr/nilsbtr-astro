@@ -1,0 +1,29 @@
+---
+/** A screenshot in both themes. The browser only loads the one it shows. */
+interface Props {
+  dark: ImageMetadata;
+  light: ImageMetadata;
+  alt: string;
+}
+
+const { alt, ...pictures } = Astro.props;
+---
+
+{(["dark", "light"] as const).map((theme) => (
+  <img
+    class={`on-${theme}`}
+    src={pictures[theme].src}
+    width={pictures[theme].width}
+    height={pictures[theme].height}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+  />
+))}
+
+<style>
+  :global(.dark) .on-light,
+  :global(html:not(.dark)) .on-dark {
+    display: none;
+  }
+</style>

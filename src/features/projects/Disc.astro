@@ -1,0 +1,81 @@
+---
+/**
+ * What becomes of the dot behind an exhibit: a disc in the color of the product,
+ * around the middle of whatever holds it. That is also where the dot heads for, and
+ * from where it lends a hand in the exhibit, see `scripts/hand.ts`.
+ */
+interface Props {
+  /** On phones it only shows above the exhibit, so what follows can come closer. */
+  risesOnPhones?: boolean;
+}
+
+const { risesOnPhones = false } = Astro.props;
+---
+
+<div class="disc" data-disc={risesOnPhones ? "rises" : ""} aria-hidden="true"></div>
+<i class="hand" data-hand aria-hidden="true"></i>
+
+<style>
+  .disc {
+    position: absolute;
+    top: var(--disc-top, 50%);
+    left: var(--disc-left, 50%);
+    z-index: -1;
+    height: var(--disc-size, calc(100% + 2 * var(--rim)));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--tone);
+    translate: -50% -50%;
+    /* The dot takes it along as it leaves, see `tour.ts`. */
+    transform: scale(var(--left-behind, 1));
+    transition: scale 1000ms var(--spring) 60ms;
+  }
+
+  /* It arrives in the color of the dot, and the one of the product pushes that out. Mixed they'd be gray. */
+  .disc::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    --fill: 110%;
+    background: radial-gradient(
+      circle closest-side,
+      transparent var(--fill),
+      var(--dot) calc(var(--fill) + 1px)
+    );
+    transition: --fill 700ms var(--ease-out) 120ms;
+  }
+
+  /* As large as the dot on its way here, which `tour.ts` reads from this. */
+  .hand {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    --size: clamp(13px, 1.7vw, 22px);
+
+    width: var(--size);
+    aspect-ratio: 1;
+    margin: calc(var(--size) / -2);
+    border-radius: 50%;
+    background: var(--dot);
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 200ms;
+  }
+
+  :global(.motion [data-project]:not([data-awake])) .hand {
+    opacity: 0;
+  }
+
+  /* Until the dot gets here. Without motion everything is awake from the start. */
+  :global(.motion [data-project]:not([data-awake])) .disc {
+    scale: 0;
+    transition: scale 420ms cubic-bezier(0.5, 0, 0.75, 0.4);
+  }
+
+  :global(.motion [data-project]:not([data-awake])) .disc::after {
+    --fill: 0%;
+    transition: --fill 0ms 420ms;
+  }
+</style>

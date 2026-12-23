@@ -1,0 +1,73 @@
+---
+import { siteConfig } from "@/config/site";
+
+import Consent from "./Consent.astro";
+---
+
+<footer class="footer">
+  <Consent />
+  <div class="row">
+    <p>{siteConfig.name}</p>
+    <ul>
+      <li>
+        <a class="link" href="/privacy">
+          Privacy
+        </a>
+      </li>
+      <li>
+        <a class="link" href="/datenschutz" lang="de" hreflang="de">
+          Datenschutz
+        </a>
+      </li>
+      <li>
+        <button type="button" class="link" data-consent-open>
+          Privacy settings
+        </button>
+      </li>
+      <li data-account-link>
+        <a class="link" href="/login">
+          Sign in
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: 1.25rem var(--gutter) 1.5rem;
+    font-size: 0.9375rem;
+    color: var(--muted-foreground);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  li[hidden] {
+    display: none;
+  }
+
+  a,
+  button {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+
+  @media (max-width: 40rem) {
+    ul {
+      gap: 0 1rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>

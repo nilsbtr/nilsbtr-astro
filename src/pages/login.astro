@@ -1,0 +1,8 @@
+---
+import { LoginForm } from "@/features/auth/components/login-form";
+import Account from "@/layouts/Account.astro";
+---
+
+<Account title="Sign in" layout="form">
+  <LoginForm client:load />
+</Account>

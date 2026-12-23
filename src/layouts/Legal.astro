@@ -1,0 +1,24 @@
+---
+import Legal from "@/features/legal/Legal.astro";
+import type { LegalText } from "@/features/legal/types";
+import "@/styles/legal.css";
+
+import Site from "./Site.astro";
+
+/** Frame of the pages that hold a legal text, in either language. */
+type Props = LegalText;
+
+const { lang, title, description, alternate } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<Site
+  title={title}
+  description={description}
+  lang={lang}
+  alternates={{ [lang]: path, [alternate.lang]: alternate.href }}
+>
+  <Legal {...Astro.props}>
+    <slot name="notice" slot="notice" />
+  </Legal>
+</Site>

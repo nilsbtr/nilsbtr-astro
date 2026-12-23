@@ -1,0 +1,1002 @@
+---
+import homeDark from "@/assets/projects/lift-flow-home-dark.avif";
+import homeLight from "@/assets/projects/lift-flow-home-light.avif";
+import progressDark from "@/assets/projects/lift-flow-progress-dark.avif";
+import progressLight from "@/assets/projects/lift-flow-progress-light.avif";
+
+import Disc from "./Disc.astro";
+import Icon from "./LiftFlowIcon.astro";
+import ThemedPicture from "./ThemedPicture.astro";
+import { WORKOUT, drawBar, formatClock, formatKg } from "./lift-flow";
+
+/** Two more screens of the app, as it really looks. */
+const screens = [
+  {
+    side: "left",
+    alt: "The app's home screen: the week as seven circles, the last workout and the templates.",
+    dark: homeDark,
+    light: homeLight,
+  },
+  {
+    side: "right",
+    alt: "The progress screen: a calendar of training days and the volume of every week.",
+    dark: progressDark,
+    light: progressLight,
+  },
+];
+const total = WORKOUT.exercises.reduce((sum, { sets }) => sum + sets.length, 0);
+---
+
+<div class="phones" data-lift-flow>
+  <Disc />
+  {screens.map(({ side, alt, dark, light }) => (
+    <div class:list={["phone", "still", side]}>
+      <ThemedPicture dark={dark} light={light} alt={alt} />
+    </div>
+  ))}
+
+  <div class="phone main" data-sinks role="group" aria-label="A workout in Lift Flow, to try out">
+    <div class="screen" data-glass>
+      {/* What a sleeping phone shows. */}
+      <p class="idle" aria-hidden="true">
+        18:30
+      </p>
+      <div class="view" data-lights-up>
+        <div class="status" aria-hidden="true">
+          <span>18:30</span>
+          <svg viewBox="0 0 46 14">
+            <path d="M0 9.5h2.6v3H0zM4.3 7h2.6v5.5H4.3zM8.6 4.5h2.6v8H8.6zM12.9 1.5h2.6v11h-2.6z" />
+            <rect x="24" y="2" width="18" height="10" rx="3" fill="none" stroke="currentColor" />
+            <rect x="26" y="4" width="11" height="6" rx="1.5" />
+            <path d="M43.5 5.5v3q1.5-.3 1.5-1.5t-1.5-1.5z" />
+          </svg>
+        </div>
+
+        <div class="appbar">
+          <Icon name="arrowLeft" class="idle-icon" />
+          <div>
+            <p class="title">{WORKOUT.name}</p>
+            <p class="count">
+              <span data-count>0</span> / <span data-total>{total}</span> sets ·{" "}
+              <span data-minutes>0</span> min
+            </p>
+          </div>
+          <Icon name="timer" class="clock" />
+          <button type="button" class="finish" data-finish>
+            Finish
+          </button>
+          <Icon name="more" class="idle-icon" />
+        </div>
+
+        <div class="cards" data-cards>
+          {WORKOUT.exercises.map((exercise) => {
+            const bar = drawBar(exercise.sets[0].kg);
+            return (
+              <div
+                class="card"
+                data-exercise
+                data-rest-seconds={exercise.rest}
+                data-heaviest={exercise.heaviest}
+                data-best={exercise.best}
+                role="group"
+                aria-label={exercise.name}
+              >
+                <div class="card-head">
+                  <div>
+                    <p class="name">{exercise.name}</p>
+                    <p>{exercise.target}</p>
+                    {exercise.note && <p>{exercise.note}</p>}
+                  </div>
+                  <Icon name="more" class="idle-icon" />
+                  <Icon name="drag" class="idle-icon" />
+                </div>
+
+                <div class="fold when-done" data-folded>
+                  <div>
+                    <button type="button" class="done-line" aria-expanded="false" data-reopen>
+                      <Icon name="checkSolid" />
+                      <span data-done-sets></span>
+                      <span class="trophy" data-trophy hidden>
+                        <Icon name="trophy" />
+                        <span class="sr-only">New record</span>
+                      </span>
+                      <Icon name="chevron" class="chevron" />
+                    </button>
+                  </div>
+                </div>
+
+                <div class="fold when-open" data-open>
+                  <div>
+                    <div class="next" data-next>
+                      <p>
+                        Next: Set <span data-next-set>1</span>
+                        <strong>
+                          <span data-next-kg>{formatKg(exercise.sets[0].kg)}</span> kg
+                        </strong>
+                      </p>
+                      <svg
+                        class="bar"
+                        data-bar
+                        viewBox={`0 0 ${bar.width} ${bar.height}`}
+                        aria-hidden="true"
+                      >
+                        <Fragment set:html={bar.drawing} />
+                      </svg>
+                    </div>
+                    <div class="row labels" aria-hidden="true">
+                      <span>SET</span>
+                      <span>PREVIOUS</span>
+                      <span>KG</span>
+                      <span>REPS</span>
+                    </div>
+                    {exercise.sets.map((set, index) => (
+                      <div class="row" data-set>
+                        <span class="number">{index + 1}</span>
+                        <span class="previous">{set.previous}</span>
+                        <input
+                          type="text"
+                          inputmode="decimal"
+                          maxlength="6"
+                          autocomplete="off"
+                          placeholder={formatKg(set.kg)}
+                          class:list={{ increase: exercise.isIncrease }}
+                          aria-label={`Set ${index + 1}, kilograms`}
+                          data-kg
+                        />
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          maxlength="3"
+                          autocomplete="off"
+                          placeholder={String(set.reps)}
+                          aria-label={`Set ${index + 1}, repetitions`}
+                          data-reps
+                        />
+                        <button
+                          type="button"
+                          aria-pressed="false"
+                          aria-label={`Set ${index + 1} done`}
+                          data-check
+                        >
+                          <Icon name="check" />
+                          <Icon name="checkSolid" />
+                        </button>
+                      </div>
+                    ))}
+                    <div class="card-foot"></div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div class="rest" data-rest inert>
+          <i class="rest-line" data-rest-line></i>
+          <div class="rest-row">
+            <p>
+              <Icon name="timer" />
+              <span data-rest-time role="timer" aria-label="Rest">
+                {formatClock(180)}
+              </span>
+            </p>
+            <button type="button" data-rest-add="-15">
+              −15
+            </button>
+            <button type="button" data-rest-add="15">
+              +15
+            </button>
+            <button type="button" data-rest-skip>
+              Skip
+            </button>
+          </div>
+        </div>
+
+        <div class="summary" data-summary role="group" aria-label="Workout complete" inert>
+          <div class="sheet">
+            <div class="burst" data-burst aria-hidden="true">
+              {Array.from({ length: 8 }, (_, index) => (
+                <i style={`--angle:${index * 45 + 22.5}deg`}></i>
+              ))}
+              <Icon name="trophy" class="for-record" />
+              <Icon name="checkSolid" class="for-none" />
+            </div>
+            <p class="title">Workout complete</p>
+            <p class="records" data-records></p>
+            <dl>
+              <div>
+                <dt>Time</dt>
+                <dd data-sum-time>0 s</dd>
+              </div>
+              <div>
+                <dt>Sets</dt>
+                <dd data-sum-sets>0</dd>
+              </div>
+              <div>
+                <dt>Volume</dt>
+                <dd>
+                  <span data-sum-volume>0</span> kg
+                </dd>
+              </div>
+            </dl>
+            <button type="button" data-again>
+              Done
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-say></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { onApproach } from "./scripts/wake";
+
+  onApproach("[data-lift-flow]", async (phones) => {
+    (await import("./scripts/lift-flow")).initLiftFlow(phones);
+  });
+</script>
+
+<style>
+  /* One pixel of the phone, as the app measures it. Everything in it is a multiple of that. */
+  .phones {
+    --height: clamp(31rem, 72svh, 48rem);
+    --rows: 740;
+    --dp: calc(var(--height) / var(--rows));
+    /* How far the other two stand out to the sides, in widths of theirs. */
+    --reach: 0.78;
+
+    --app: #f4f5f6;
+    --surface: #fff;
+    --raised: #eceef0;
+    --line: #d9dde1;
+    --text: #15181b;
+    --quiet: #5f676f;
+    --act: #2e6cb8;
+    --on-act: #fff;
+    --done: #2a7f57;
+    --rest: #946b10;
+    --record: #6d3fc9;
+
+    position: relative;
+    display: grid;
+    justify-items: center;
+    font-family: var(--font-lift-body), var(--font-sans);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+
+  :global(.dark) .phones {
+    --app: #121416;
+    --surface: #1a1d21;
+    --raised: #23272c;
+    --line: #2e3338;
+    --text: #e8eae7;
+    --quiet: #8e959c;
+    --act: #6f9dd6;
+    --on-act: #121416;
+    --done: #7bbe9c;
+    --rest: #e5bc6a;
+    --record: #b39df5;
+  }
+
+  .phone {
+    box-sizing: content-box;
+    width: calc(var(--dp) * 412);
+    height: var(--height);
+    padding: calc(var(--dp) * 9);
+    border-radius: calc(var(--dp) * 56);
+    background: #0a0a0b;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      var(--shadow);
+  }
+
+  .main {
+    position: relative;
+    z-index: 1;
+    transition: translate 1100ms var(--spring);
+  }
+
+  /* They stand behind the first one and come out to its sides. */
+  .still {
+    position: absolute;
+    top: 9%;
+    overflow: hidden;
+    height: calc(var(--height) * 0.84);
+    width: calc(var(--dp) * 412 * 0.84);
+    border-radius: calc(var(--dp) * 48);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      var(--shadow-behind);
+    transition: translate 1200ms var(--spring) 90ms;
+  }
+
+  /* They are the background of the one that works. */
+  .still::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--app);
+    opacity: 0.3;
+  }
+
+  :global(.dark) .still::after {
+    opacity: 0.42;
+  }
+
+  .still :global(img) {
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--dp) * 40);
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .left {
+    translate: calc(var(--reach) * -100%) calc(var(--drift, 0) * -3.5rem);
+  }
+
+  .right {
+    translate: calc(var(--reach) * 100%) calc(var(--drift, 0) * 3.5rem);
+  }
+
+  .screen {
+    position: relative;
+    isolation: isolate;
+    height: 100%;
+    overflow: hidden;
+    border-radius: calc(var(--dp) * 47);
+    color: var(--text);
+    font-size: calc(var(--dp) * 14);
+    line-height: calc(20 / 14);
+  }
+
+  /* The screen lights up from the middle, where the dot went in. */
+  .view {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--app);
+    clip-path: circle(75% at 50% 50%);
+    transition: clip-path 900ms var(--ease-out) 160ms;
+  }
+
+  .idle {
+    position: absolute;
+    /* The light that fills the screen covers it. */
+    z-index: -1;
+    inset: 17% 0 auto;
+    font-family: var(--font-lift-display), var(--font-sans);
+    font-size: calc(var(--dp) * 76);
+    line-height: 1;
+    text-align: center;
+    color: rgb(255 255 255 / 0.2);
+  }
+
+  :global(.motion [data-project]:not([data-awake])) .still {
+    translate: 0 0;
+    transition: translate 420ms var(--ease-in-out);
+  }
+
+  .view :global(svg) {
+    display: block;
+    flex: none;
+    width: calc(var(--dp) * 24);
+    height: calc(var(--dp) * 24);
+  }
+
+  /* Part of the app, but not of what can be tried here. */
+  .view :global(.idle-icon) {
+    opacity: 0.45;
+  }
+
+  .status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(var(--dp) * 17) calc(var(--dp) * 28) calc(var(--dp) * 6);
+    font-weight: 700;
+  }
+
+  .status svg {
+    width: calc(var(--dp) * 50);
+    height: calc(var(--dp) * 15);
+    fill: currentColor;
+  }
+
+  .appbar {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--dp) * 14);
+    padding: calc(var(--dp) * 8) calc(var(--dp) * 12) calc(var(--dp) * 12) calc(var(--dp) * 16);
+  }
+
+  .appbar > div {
+    flex: 1;
+  }
+
+  .title,
+  .name,
+  .rest p,
+  dd {
+    font-family: var(--font-lift-display), var(--font-sans);
+    font-weight: 700;
+  }
+
+  .title {
+    font-size: calc(var(--dp) * 24);
+    line-height: 1.2;
+  }
+
+  .count {
+    font-size: calc(var(--dp) * 14);
+    line-height: 1.3;
+    color: var(--quiet);
+  }
+
+  .appbar :global(.clock) {
+    transition: color 220ms;
+  }
+
+  [data-resting] .appbar :global(.clock) {
+    color: var(--rest);
+  }
+
+  .finish {
+    height: calc(var(--dp) * 40);
+    padding-inline: calc(var(--dp) * 16);
+    border-radius: 99px;
+    background: var(--act);
+    color: var(--on-act);
+    font-size: calc(var(--dp) * 15);
+    font-weight: 700;
+  }
+
+  .cards {
+    flex: 1;
+    /* Whoever only scrolls past the phone moves the page, not the list in it. */
+    overflow: hidden;
+    padding-inline: calc(var(--dp) * 12);
+    scrollbar-width: none;
+  }
+
+  .cards {
+    mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
+  }
+
+  .cards[data-in-use] {
+    overflow-y: auto;
+  }
+
+  .card {
+    margin-bottom: calc(var(--dp) * 12);
+    border: 1px solid var(--line);
+    border-radius: calc(var(--dp) * 16);
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .card-head {
+    display: flex;
+    gap: calc(var(--dp) * 24);
+    padding: calc(var(--dp) * 12) calc(var(--dp) * 12) calc(var(--dp) * 8) calc(var(--dp) * 16);
+    color: var(--quiet);
+  }
+
+  .card-head > div {
+    flex: 1;
+  }
+
+  .card-head :global(svg) {
+    margin-top: calc(var(--dp) * 6);
+  }
+
+  .name {
+    font-size: calc(var(--dp) * 17);
+    line-height: 1.3;
+    color: var(--act);
+  }
+
+  .fold {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 420ms var(--ease-out);
+  }
+
+  .fold > div {
+    min-height: 0;
+    overflow: hidden;
+    transition: opacity 260ms;
+  }
+
+  .card:not([data-complete]) .when-done,
+  .card[data-complete]:not([data-reopened]) .when-open {
+    grid-template-rows: 0fr;
+  }
+
+  .card:not([data-complete]) .when-done > div,
+  .card[data-complete]:not([data-reopened]) .when-open > div {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 200ms,
+      visibility 0s 300ms;
+  }
+
+  .done-line {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--dp) * 8);
+    width: 100%;
+    min-height: calc(var(--dp) * 34);
+    padding: 0 calc(var(--dp) * 16) calc(var(--dp) * 12);
+    text-align: left;
+    color: var(--quiet);
+  }
+
+  .done-line > :global(svg) {
+    width: calc(var(--dp) * 20);
+    height: calc(var(--dp) * 20);
+    color: var(--done);
+  }
+
+  .done-line > :global(.chevron) {
+    width: calc(var(--dp) * 18);
+    margin-left: auto;
+    color: var(--quiet);
+    rotate: 90deg;
+    transition: rotate 320ms var(--ease-out);
+  }
+
+  .card[data-reopened] .done-line > :global(.chevron) {
+    rotate: -90deg;
+  }
+
+  .done-line:hover {
+    color: var(--text);
+  }
+
+  .trophy {
+    color: var(--record);
+  }
+
+  .trophy:not([hidden]) {
+    animation: pop 700ms var(--spring) 200ms backwards;
+  }
+
+  @keyframes pop {
+    from {
+      scale: 0;
+      rotate: -25deg;
+    }
+  }
+
+  .next {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: calc(var(--dp) * 2) calc(var(--dp) * 16) calc(var(--dp) * 8);
+  }
+
+  .next p {
+    font-size: calc(var(--dp) * 14);
+    line-height: 1.35;
+    color: var(--quiet);
+  }
+
+  .next strong {
+    display: block;
+    font-size: calc(var(--dp) * 16);
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .view .bar {
+    width: auto;
+    height: calc(var(--dp) * 44);
+    fill: var(--quiet);
+  }
+
+  .bar :global(.plate rect) {
+    fill: color-mix(
+      in srgb,
+      var(--act) calc(var(--share) * 100%),
+      color-mix(in srgb, var(--act) 32%, var(--raised))
+    );
+  }
+
+  .bar :global(.plate text) {
+    font-weight: 700;
+    fill: var(--text);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  .bar :global(.is-strong text) {
+    fill: var(--on-act);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns:
+      calc(var(--dp) * 24) minmax(0, 1fr) calc(var(--dp) * 76)
+      calc(var(--dp) * 64) calc(var(--dp) * 48);
+    align-items: center;
+    gap: calc(var(--dp) * 8);
+    height: calc(var(--dp) * 56);
+    padding: 0 calc(var(--dp) * 10) 0 calc(var(--dp) * 16);
+    transition: background-color 220ms;
+  }
+
+  .labels {
+    height: calc(var(--dp) * 24);
+    font-size: calc(var(--dp) * 12.5);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--quiet);
+  }
+
+  .labels span:nth-child(n + 3) {
+    text-align: center;
+  }
+
+  .number {
+    text-align: center;
+    font-size: calc(var(--dp) * 15);
+    font-weight: 700;
+    color: var(--quiet);
+  }
+
+  .previous {
+    color: var(--quiet);
+    white-space: nowrap;
+  }
+
+  input {
+    width: 100%;
+    height: calc(var(--dp) * 46);
+    border-radius: calc(var(--dp) * 12);
+    background: var(--raised);
+    font-size: calc(var(--dp) * 16);
+    font-weight: 700;
+    text-align: center;
+    transition: background-color 220ms;
+  }
+
+  input::placeholder {
+    color: var(--quiet);
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  input.increase::placeholder {
+    color: var(--act);
+  }
+
+  /* Safari zooms in on anything smaller. */
+  @media (pointer: coarse) {
+    input {
+      font-size: 1rem;
+    }
+  }
+
+  input:focus-visible {
+    outline: calc(var(--dp) * 1.5) solid var(--act);
+    outline-offset: -1px;
+  }
+
+  .view button:focus-visible {
+    outline-color: var(--act);
+    outline-offset: 0;
+  }
+
+  [data-check] {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(var(--dp) * 48);
+    border-radius: calc(var(--dp) * 12);
+    color: var(--quiet);
+  }
+
+  [data-check] :global(svg) {
+    grid-area: 1 / 1;
+  }
+
+  [data-check] :global(svg:last-child) {
+    color: var(--done);
+    scale: 0;
+    transition: scale 500ms var(--spring);
+  }
+
+  [data-check][aria-pressed="true"] :global(svg:last-child) {
+    scale: 1;
+  }
+
+  [data-check][aria-pressed="true"] :global(svg:first-child) {
+    opacity: 0;
+  }
+
+  /* Fingers need more than a phone of this size has to offer. */
+  [data-check]::after,
+  .rest button::before {
+    content: "";
+    position: absolute;
+    inset: -0.3rem -0.4rem;
+  }
+
+  [data-check]:active {
+    scale: 0.9;
+  }
+
+  .row[data-is-done] {
+    background: color-mix(in srgb, var(--done) 13%, transparent);
+  }
+
+  .row[data-is-done] .number {
+    color: var(--done);
+  }
+
+  .row[data-is-done] input {
+    background: transparent;
+  }
+
+  .row[data-is-done] input::placeholder {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  /* Where to go on, until someone has. */
+  [data-hint]::before {
+    content: "";
+    position: absolute;
+    inset: calc(var(--dp) * 6);
+    border-radius: calc(var(--dp) * 12);
+    box-shadow: 0 0 0 2px var(--dot);
+    opacity: 0;
+    animation: next-set 1.6s var(--ease-out) 3;
+  }
+
+  @keyframes next-set {
+    from {
+      scale: 0.7;
+      opacity: 0;
+    }
+
+    35% {
+      opacity: 1;
+    }
+
+    to {
+      scale: 1.25;
+      opacity: 0;
+    }
+  }
+
+  .card-foot {
+    height: calc(var(--dp) * 8);
+  }
+
+  .rest {
+    display: grid;
+    grid-template-rows: 0fr;
+    background: var(--surface);
+    /* Its row keeps a little height even when it is closed. */
+    visibility: hidden;
+    transition:
+      grid-template-rows 320ms var(--ease-out),
+      visibility 320ms;
+  }
+
+  [data-resting] .rest {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .rest-line {
+    grid-area: 1 / 1;
+    z-index: 1;
+    height: calc(var(--dp) * 4);
+    background: var(--rest);
+    transform-origin: left;
+    opacity: 0;
+  }
+
+  [data-resting] .rest-line {
+    opacity: 1;
+  }
+
+  .rest-row {
+    grid-area: 1 / 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: calc(var(--dp) * 22);
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .rest-row > * {
+    margin-block: calc(var(--dp) * 14) calc(var(--dp) * 26);
+  }
+
+  .rest p {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--dp) * 8);
+    min-width: calc(var(--dp) * 112);
+    font-size: calc(var(--dp) * 27);
+    line-height: calc(48 / 27);
+    color: var(--rest);
+  }
+
+  .rest button {
+    position: relative;
+    min-width: calc(var(--dp) * 34);
+    height: calc(var(--dp) * 48);
+    font-size: calc(var(--dp) * 15);
+    font-weight: 700;
+    color: var(--act);
+  }
+
+  .summary {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    background: rgb(0 0 0 / 0.54);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 280ms,
+      visibility 0s 280ms;
+  }
+
+  .summary[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 220ms;
+  }
+
+  .sheet {
+    width: 100%;
+    padding: calc(var(--dp) * 28) calc(var(--dp) * 16) calc(var(--dp) * 30);
+    border-radius: calc(var(--dp) * 24) calc(var(--dp) * 24) 0 0;
+    background: var(--surface);
+    text-align: center;
+    translate: 0 100%;
+    transition: translate 420ms var(--ease-out);
+  }
+
+  .summary[data-open] .sheet {
+    translate: 0 0;
+  }
+
+  .records {
+    min-height: 1.5em;
+    color: var(--record);
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-block: calc(var(--dp) * 24) calc(var(--dp) * 28);
+  }
+
+  dl > div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  dt {
+    font-size: calc(var(--dp) * 13);
+    color: var(--quiet);
+  }
+
+  dd {
+    font-size: calc(var(--dp) * 24);
+    line-height: 1.3;
+  }
+
+  .sheet button {
+    width: 100%;
+    height: calc(var(--dp) * 48);
+    border-radius: 99px;
+    background: var(--act);
+    color: var(--on-act);
+    font-size: calc(var(--dp) * 15);
+    font-weight: 700;
+  }
+
+  .burst {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: calc(var(--dp) * 84);
+    margin-bottom: calc(var(--dp) * 8);
+    color: var(--done);
+  }
+
+  .burst :global(svg) {
+    width: calc(var(--dp) * 48);
+    height: calc(var(--dp) * 48);
+  }
+
+  .burst:not([data-is-record]) :global(.for-record),
+  .burst[data-is-record] :global(.for-none) {
+    display: none;
+  }
+
+  .burst[data-is-record] {
+    color: var(--record);
+  }
+
+  .summary[data-open] .burst :global(svg) {
+    animation: pop 900ms var(--spring) 180ms backwards;
+  }
+
+  .burst i {
+    position: absolute;
+    width: calc(var(--dp) * 7);
+    height: calc(var(--dp) * 7);
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(calc(var(--dp) * 20));
+  }
+
+  .summary[data-open] .burst[data-is-record] i {
+    animation: spark 900ms var(--ease-out) 260ms;
+  }
+
+  @keyframes spark {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      transform: rotate(var(--angle)) translateX(calc(var(--dp) * 58)) scale(0.3);
+    }
+  }
+
+  /* The three of them end where the page does. */
+  @media (width >= 78rem) {
+    .phones {
+      justify-self: end;
+      margin-right: calc(var(--dp) * ((412 * 0.84 + 18) * (var(--reach) + 0.5) - 215));
+    }
+  }
+
+  /* On a small screen there is less in the phone, so that all of it stays legible. */
+  @media (width >= 78rem) and (height < 53rem) {
+    .phones {
+      --rows: 660;
+      --reach: 0.7;
+    }
+  }
+
+  @media (60rem <= width < 78rem) {
+    .phones {
+      --reach: 0.52;
+    }
+  }
+
+  @media (width < 60rem) {
+    .phones {
+      --rows: 720;
+      --height: min(max(78svh, 30rem), 38rem, calc((100vw - 3.5rem) * 720 / 412));
+    }
+  }
+
+  @media (width < 40rem) {
+    /* There would only be slivers of them left. */
+    .still {
+      display: none;
+    }
+  }
+</style>

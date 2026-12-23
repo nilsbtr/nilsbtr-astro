@@ -1,0 +1,19 @@
+---
+import { getPrivacySectionsEn } from "@/features/legal/content/privacy-en";
+import { PRIVACY_POLICY_UPDATED } from "@/features/legal/content/shared";
+import { getOperator } from "@/features/legal/server/operator";
+import Legal from "@/layouts/Legal.astro";
+---
+
+<Legal
+  lang="en"
+  title="Privacy policy"
+  description="What data is processed when you visit this website or use an account, why, and what rights you have."
+  updated={PRIVACY_POLICY_UPDATED}
+  alternate={{ lang: "de", href: "/datenschutz", label: "Auf Deutsch lesen" }}
+  sections={getPrivacySectionsEn(getOperator())}
+>
+  <p slot="notice" class="mt-4 text-[0.9375rem]">
+    This is a courtesy translation. Only the German version is legally binding.
+  </p>
+</Legal>

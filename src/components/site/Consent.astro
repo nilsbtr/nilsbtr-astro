@@ -1,0 +1,104 @@
+---
+import { ANALYTICS_SECTION_ID } from "@/config/legal";
+
+/**
+ * Asks whether analytics may run. It is part of the footer, so it never covers
+ * anything: until the visitor answers, nothing is measured. Both answers are
+ * equal buttons, so declining is as easy as agreeing.
+ */
+---
+
+<section class="consent" data-consent aria-labelledby="consent-title">
+  <div class="question">
+    <h2 id="consent-title">Mind if I count your visit?</h2>{" "}
+    <p>
+      Vercel Analytics would record the pages you open and how fast they load. No cookies, no
+      profile.{" "}
+      <a class="link" href={`/privacy#${ANALYTICS_SECTION_ID}`}>
+        How it works
+      </a>
+    </p>
+  </div>
+  <div class="answers">
+    <button type="button" class="pill" data-consent-answer="denied">
+      Decline
+    </button>
+    <button type="button" class="pill" data-consent-answer="granted">
+      Allow
+    </button>
+  </div>
+</section>
+
+<style>
+  .consent {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.75rem 3rem;
+    margin-bottom: 0.25rem;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--foreground) 20%, transparent);
+    /* Folds up once it is answered, so the page above does not jump. */
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    transition:
+      height 320ms var(--ease-out),
+      margin 320ms var(--ease-out),
+      padding 320ms var(--ease-out),
+      opacity 160ms,
+      display 320ms allow-discrete;
+  }
+
+  /* Set before the first paint, so whoever has answered never sees it. */
+  :global(:is(.consent-answered, [data-miniature])) .consent {
+    display: none;
+    height: 0;
+    margin-bottom: 0;
+    padding-block: 0;
+    border: 0;
+    opacity: 0;
+  }
+
+  /* One line of text where there is room for it, question and answer together. */
+  .question {
+    line-height: 1.45;
+  }
+
+  h2,
+  p {
+    display: inline;
+  }
+
+  a {
+    white-space: nowrap;
+  }
+
+  h2 {
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .pill {
+    min-width: 6.5rem;
+    color: var(--foreground);
+  }
+
+  .pill:hover {
+    color: var(--background);
+  }
+
+  @media (max-width: 48rem) {
+    .consent {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+</style>

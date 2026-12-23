@@ -1,0 +1,24 @@
+---
+import { Font } from "astro:assets";
+
+import Tour from "@/features/projects/Tour.astro";
+import { describeProjects } from "@/features/projects/schema";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site
+  title="Projects"
+  description="What Nils Böttcher has built: Lift Flow, a gym tracker for Android, the DIM Wishlist Editor for Destiny 2, and this site. All of them to try out right on the page."
+  pageType="CollectionPage"
+  mainEntity={describeProjects(Astro.site!)}
+>
+  {/* The typefaces of the apps. Only this page loads them. */}
+  <Fragment slot="head">
+    <Font cssVariable="--font-lift-display" />
+    <Font cssVariable="--font-lift-body" />
+    <Font cssVariable="--font-editor-serif" />
+    <Font cssVariable="--font-editor-sans" />
+  </Fragment>
+
+  <Tour />
+</Site>

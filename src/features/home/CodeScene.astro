@@ -1,0 +1,318 @@
+---
+import { files } from "./code";
+---
+
+<div class="stage">
+  <div class="pair">
+    <h2 class="display phrase">writing TypeScript and&nbsp;Go,</h2>
+
+    <div class="editor" data-editor>
+      <div class="tabs" role="group" aria-label="Language" data-tabs>
+        {files.map((file, index) => (
+          <button type="button" data-tab={index} aria-pressed={index === 0 ? "true" : "false"}>
+            {file.name}
+          </button>
+        ))}
+      </div>
+      <div class="files">
+        {files.map((file, index) => <pre
+          data-file={index}
+          aria-label={`${file.label} source`}
+          aria-hidden={index === 0 ? undefined : "true"}
+        ><code>{file.lines.map((line) => (
+              <span class="line">{line.length === 0 ? " " : line.map((token) => (
+                <Fragment>{token.wrap && token.wrap !== "comma" && <br class="wrap" />}<span class:list={[token.wrap && `wrap-${token.wrap}`]} style={token.color ? `--token:${token.color}` : undefined}>{token.text}</span></Fragment>
+              ))}</span>
+            ))}</code></pre>)}
+        <span class="active-line" data-active-line aria-hidden="true"></span>
+        <span class="watch" data-watch aria-hidden="true"></span>
+      </div>
+      <p class="note">The same spring moves the guitar strings below.</p>
+    </div>
+  </div>
+
+  <p class="aside">
+    <span class="aside-text">
+      Go comes in when performance matters, Python when I need its ecosystem.
+    </span>{" "}
+    <a class="link" href="/stack">
+      See the whole stack
+    </a>
+  </p>
+</div>
+
+<style>
+  .stage {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+    align-content: center;
+    gap: 1.5rem clamp(1.5rem, 4vw, 5rem);
+  }
+
+  .editor {
+    min-width: 0;
+
+    --code-size: clamp(0.62rem, min(1.4vw, 2.5svh), 1.9rem);
+    --code-line: 1.95;
+    --gutter-ems: 3.2;
+    --code-gutter: calc(1em * var(--gutter-ems));
+    --tabs: 2.75rem;
+
+    font-size: var(--code-size);
+  }
+
+  /* The headline begins on the first line of the code. */
+  .phrase {
+    margin-top: 3.5rem;
+  }
+
+  .editor {
+    --code-foreground: color-mix(in oklab, var(--foreground) 80%, var(--background));
+    /* Told apart by brightness alone. The color here belongs to the dot and what it is on. */
+    --code-token-comment: var(--muted-foreground);
+    --code-token-keyword: var(--foreground);
+    --code-token-constant: var(--code-foreground);
+    --code-token-string: var(--code-foreground);
+    --code-token-function: var(--foreground);
+    --code-token-parameter: var(--code-foreground);
+    --code-token-punctuation: color-mix(in oklab, var(--foreground) 60%, var(--background));
+    --code-token-string-expression: var(--code-foreground);
+    --code-token-link: var(--code-foreground);
+  }
+
+  .tabs {
+    position: relative;
+    display: flex;
+    margin-left: calc(var(--code-size) * var(--gutter-ems) - 0.8rem);
+    font-family: var(--font-mono);
+    font-size: max(0.875rem, 0.78em);
+  }
+
+  .tabs button {
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    color: var(--muted-foreground);
+    transition: color 200ms;
+  }
+
+  .tabs button:hover,
+  .tabs button[aria-pressed="true"] {
+    color: var(--foreground);
+  }
+
+  /* Both names are nine characters long, so one line can slide from one to the other. */
+  .tabs::after {
+    content: "";
+    position: absolute;
+    bottom: 0.55rem;
+    left: 0.8rem;
+    width: 9ch;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--dot);
+    translate: calc(var(--file, 0) * (9ch + 1.6rem));
+    pointer-events: none;
+  }
+
+  .files {
+    position: relative;
+    display: grid;
+    margin-top: 0.75rem;
+  }
+
+  pre {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding-left: var(--code-gutter);
+    font-family: var(--font-mono);
+    line-height: var(--code-line);
+    letter-spacing: 0;
+    white-space: pre;
+  }
+
+  pre[aria-hidden] {
+    visibility: hidden;
+  }
+
+  .line {
+    display: block;
+  }
+
+  /* What has just been written still carries some of the dot's color. */
+  .line > span {
+    display: inline-block;
+    color: color-mix(
+      in oklab,
+      var(--brand) calc(var(--fresh, 0) * 100%),
+      var(--token, var(--code-foreground))
+    );
+  }
+
+  .wrap,
+  .line > .wrap-comma {
+    display: none;
+  }
+
+  .active-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    height: calc(1em * var(--code-line));
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--dot) 26%, transparent),
+      transparent 85%
+    );
+    opacity: 0;
+    transition: opacity 160ms;
+  }
+
+  /* The value of the line the dot is on, as a debugger shows it. */
+  .watch {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding-left: 2.2em;
+    font-family: var(--font-mono);
+    line-height: calc(1em * var(--code-line));
+    color: var(--brand);
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  /* Without motion there is no such spring to meet. */
+  :global(html:not(.motion)) .note {
+    display: none;
+  }
+
+  .note {
+    margin-top: 1.25rem;
+    /* The gutter in the code's own size, so the text starts where the code does. */
+    padding-left: calc(var(--code-size) * var(--gutter-ems));
+    font-size: var(--small);
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 52rem) and (min-height: 34rem) {
+    .stage {
+      grid-template-rows: auto auto;
+      align-content: safe center;
+      gap: 1.25rem;
+    }
+
+    .pair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .phrase {
+      margin-top: 0;
+    }
+
+    .editor {
+      --gutter-ems: 1.9;
+      --code-size: clamp(0.65rem, 2.35vw, 1.2rem);
+    }
+  }
+
+  @media (min-width: 40rem) and (max-width: 52rem) and (min-height: 60rem) {
+    .stage {
+      --phrase-size: 10.4vw;
+    }
+
+    .editor {
+      --code-size: 2.5vw;
+      --code-line: 2.1;
+    }
+  }
+
+  /* A window lying on its side has no room for remarks, and needs all of it for the code. */
+  @media (max-height: 34rem) {
+    .phrase {
+      margin-top: 0;
+    }
+
+    .pair {
+      align-items: center;
+    }
+
+    .editor {
+      --code-size: clamp(0.62rem, 1.42vw, 0.875rem);
+      --code-line: 1.6;
+    }
+
+    .files {
+      margin-top: 0;
+    }
+
+    .note,
+    .aside-text {
+      display: none;
+    }
+  }
+
+  /* Phones get larger code: signatures wrap, and the value has a line of its own. */
+  @media (max-width: 37.5rem) and (min-height: 34rem) {
+    .stage {
+      --phrase-size: min(2.6rem, 10.4vw);
+    }
+
+    .editor {
+      --code-size: min(3.28vw, 1rem);
+      --code-line: 1.72;
+    }
+
+    .files {
+      margin-top: 0.25rem;
+    }
+
+    .wrap {
+      display: inline;
+    }
+
+    .line > .wrap-comma {
+      display: inline-block;
+    }
+
+    .wrap-in {
+      margin-left: 2ch;
+    }
+
+    .watch {
+      position: static;
+      padding-left: var(--code-gutter);
+      line-height: 1.75rem;
+      min-height: 1.75rem;
+    }
+  }
+
+  /* With the browser's toolbars showing, phones are shorter than one thinks. */
+  @media (max-width: 37.5rem) and (max-height: 45rem) {
+    .note {
+      display: none;
+    }
+
+    .pair {
+      gap: 0.75rem;
+    }
+
+    .stage {
+      gap: 0.75rem;
+    }
+  }
+
+  @media (max-width: 37.5rem) and (max-height: 38rem) {
+    .aside-text {
+      display: none;
+    }
+  }
+</style>

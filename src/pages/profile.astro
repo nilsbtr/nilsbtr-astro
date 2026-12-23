@@ -1,0 +1,13 @@
+---
+import { ProfileSettings } from "@/features/profile/components/profile-settings";
+import Account from "@/layouts/Account.astro";
+
+export const prerender = false;
+
+// The middleware lets only signed-in visitors through.
+const user = Astro.locals.session!.user;
+---
+
+<Account title="Profile">
+  <ProfileSettings client:load initialUser={user} />
+</Account>

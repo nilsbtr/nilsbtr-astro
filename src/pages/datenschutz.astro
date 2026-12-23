@@ -1,0 +1,15 @@
+---
+import { getPrivacySectionsDe } from "@/features/legal/content/privacy-de";
+import { PRIVACY_POLICY_UPDATED } from "@/features/legal/content/shared";
+import { getOperator } from "@/features/legal/server/operator";
+import Legal from "@/layouts/Legal.astro";
+---
+
+<Legal
+  lang="de"
+  title="Datenschutzerklärung"
+  description="Welche Daten beim Besuch dieser Website und bei der Nutzung eines Kontos verarbeitet werden, wozu, und welche Rechte Sie haben."
+  updated={PRIVACY_POLICY_UPDATED}
+  alternate={{ lang: "en", href: "/privacy", label: "Read in English" }}
+  sections={getPrivacySectionsDe(getOperator())}
+/>

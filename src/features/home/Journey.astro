@@ -1,0 +1,200 @@
+---
+import Dot from "@/components/site/Dot.astro";
+import Thread from "@/components/site/Thread.astro";
+import { CLAUSES, type Clause } from "@/config/navigation";
+
+import CodeScene from "./CodeScene.astro";
+import Contact from "./Contact.astro";
+import DetailsScene from "./DetailsScene.astro";
+import GymScene from "./GymScene.astro";
+import Hero from "./Hero.astro";
+import MusicScene from "./MusicScene.astro";
+import { SCENES } from "./scenes";
+
+/**
+ * The homepage is one sentence. The full stop after the name leaves it, runs
+ * through every clause, and ends the sentence at the bottom.
+ */
+const STAGES: Record<Clause, typeof CodeScene> = {
+  writing: CodeScene,
+  training: GymScene,
+  listening: MusicScene,
+  fussing: DetailsScene,
+};
+---
+
+<div class="home" data-journey>
+  <div class="glow" data-glow aria-hidden="true"></div>
+  <Thread class="thread" />
+  <Hero />
+  {CLAUSES.map((clause) => {
+    const Stage = STAGES[clause];
+    const { wide, narrow } = SCENES[clause].track;
+    return (
+      <section class="track" id={clause} style={`--wide:${wide}vh;--narrow:${narrow}vh`}>
+        <Stage />
+      </section>
+    );
+  })}
+  <div class="flood" data-flood aria-hidden="true"></div>
+  <Contact />
+  <Dot class="dot" />
+</div>
+
+<script>
+  import { startPage } from "@/lib/motion/preference";
+
+  const root = document.querySelector<HTMLElement>("[data-journey]")!;
+
+  void startPage({
+    state: "journey",
+    moving: async () => (await import("./scripts/journey")).startJourney(root),
+    still: async () => (await import("./scripts/static")).startStatic(root),
+  });
+</script>
+
+<style is:global>
+  .home {
+    --phrase-size: clamp(2.6rem, 6.9vw, 7.25rem);
+    /* Remarks and buttons keep up with the headlines on large windows. */
+    --small: clamp(0.9375rem, 1.1vw, 1.25rem);
+
+    position: relative;
+  }
+
+  /* Without motion every clause is simply a section of its own. */
+  .home .stage {
+    padding: calc(var(--header-height) + 1rem) var(--gutter) clamp(2rem, 5vh, 3.5rem);
+  }
+
+  .home .phrase {
+    font-size: var(--phrase-size);
+  }
+
+  .home .aside {
+    max-width: 24em;
+    font-size: clamp(1.0625rem, 1.4vw, 1.5rem);
+    line-height: 1.5;
+    color: var(--muted-foreground);
+  }
+
+  .home .stage .pill {
+    padding-inline: 1.3em;
+    font-size: var(--small);
+  }
+
+  .home .aside .link {
+    color: var(--foreground);
+  }
+
+  /* Links from the end of the page lead into the middle of a scene, not to its edge. */
+  .motion .home .track {
+    scroll-margin-top: -70vh;
+  }
+
+  /* With it, each one holds still while the reader scrolls through its track. */
+  .motion .home .track {
+    height: var(--wide);
+  }
+
+  .motion .home .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+  }
+
+  /* A thumb covers less ground than a wheel. */
+  @media (max-width: 52rem) {
+    .motion .home .track {
+      height: var(--narrow);
+    }
+  }
+</style>
+
+<style>
+  .dot,
+  .flood,
+  .glow,
+  .thread {
+    display: none;
+    pointer-events: none;
+  }
+
+  :global(.journey) :is(.dot, .flood, .glow, .thread) {
+    display: block;
+  }
+
+  :global(.journey) :global([data-hero] .handwriting-dot) {
+    visibility: hidden;
+  }
+
+  /* The full stop waits for the script that drops it, but not forever. */
+  :global(.motion:not(.journey)) :global([data-hero] .handwriting-dot) {
+    animation: arrive 1ms 3s backwards;
+  }
+
+  @keyframes arrive {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  .dot {
+    position: fixed;
+    z-index: 2;
+  }
+
+  .flood {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: color-mix(in oklab, var(--sand) calc(var(--fill, 0) * 100%), var(--dot));
+    clip-path: circle(0 at 50% 50%);
+  }
+
+  .thread {
+    z-index: 1;
+  }
+
+  /* The dot gives off light: warm on ink, a pool of brighter paper on paper. */
+  .glow {
+    position: fixed;
+    --size: clamp(28rem, 78vw, 72rem);
+
+    top: calc(var(--size) / -2);
+    left: calc(var(--size) / -2);
+    z-index: -2;
+    width: var(--size);
+    height: var(--size);
+    /* A little grain, as a gradient this faint would show its steps otherwise. */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(
+        closest-side,
+        var(--glow),
+        color-mix(in oklab, var(--glow) 62%, transparent) 25%,
+        color-mix(in oklab, var(--glow) 26%, transparent) 52%,
+        color-mix(in oklab, var(--glow) 7%, transparent) 78%,
+        transparent
+      );
+    mask-image: radial-gradient(closest-side, #000 60%, transparent);
+    will-change: transform;
+  }
+
+  /*
+   * In the small window on the projects page, which has a header around it
+   * already. A finger on that window scrolls, so there is nothing to press.
+   */
+  :global([data-miniature]) {
+    scrollbar-width: none;
+  }
+
+  :global([data-miniature] [data-header]) {
+    visibility: hidden;
+  }
+
+  :global([data-miniature="nothing"]) .home :global(:is([data-rep], [data-sound])) {
+    display: none !important;
+  }
+</style>

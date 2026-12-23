@@ -1,0 +1,127 @@
+---
+import PageIntro from "@/components/site/PageIntro.astro";
+import { SOCIALS } from "@/config/social";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site
+  title="Social"
+  description="Find Nils Böttcher on GitHub, Instagram, Spotify, stats.fm, Twitter and Bluesky."
+  pageType="ProfilePage"
+>
+  <PageIntro title="Where to find me">
+    <p>Everywhere else I'm online. Say hi on whichever you prefer.</p>
+  </PageIntro>
+
+  <ul>
+    {SOCIALS.map((social) => (
+      <li>
+        <a href={social.href} rel="me noopener">
+          <span class="fill" aria-hidden="true" />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d={social.icon} />
+          </svg>
+          <span class="name">{social.name}</span>
+          <span class="about">{social.about}</span>
+          <span class="handle">{social.handle}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Site>
+
+<style>
+  ul {
+    padding-bottom: 5rem;
+  }
+
+  a {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1.3fr) minmax(0, 0.7fr) 13rem;
+    align-items: center;
+    gap: 0 clamp(1rem, 2.5vw, 2.25rem);
+    padding: clamp(1rem, 2.4vh, 1.6rem) var(--gutter);
+    overflow: clip;
+    transition: color 200ms;
+  }
+
+  li + li a {
+    border-top: 1px solid var(--border);
+  }
+
+  /* The dot, waiting behind the logo to become the row. */
+  .fill {
+    position: absolute;
+    left: calc(var(--gutter) + 1.125rem);
+    top: 50%;
+    z-index: -1;
+    width: 210vw;
+    height: 210vw;
+    margin: -105vw 0 0 -105vw;
+    border-radius: 50%;
+    background: var(--sand);
+    scale: 0;
+    transition: scale 650ms var(--ease-out);
+  }
+
+  a:is(:hover, :focus-visible) {
+    color: var(--ink);
+  }
+
+  a:is(:hover, :focus-visible) .fill {
+    scale: 1;
+  }
+
+  a:focus-visible {
+    outline-offset: -4px;
+    outline-color: var(--ink);
+  }
+
+  svg {
+    width: 2rem;
+    fill: currentColor;
+  }
+
+  .name {
+    font-size: clamp(1.75rem, 4vw, 3.75rem);
+    font-weight: 560;
+    font-stretch: 110%;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+
+  .handle {
+    text-align: right;
+  }
+
+  .about,
+  .handle {
+    color: var(--muted-foreground);
+    transition: color 200ms;
+  }
+
+  a:is(:hover, :focus-visible) :is(.about, .handle) {
+    color: var(--ink);
+  }
+
+  @media (max-width: 48rem) {
+    a {
+      grid-template-columns: 1.75rem 1fr;
+    }
+
+    svg {
+      width: 1.6rem;
+    }
+
+    .about {
+      display: none;
+    }
+
+    .handle {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>

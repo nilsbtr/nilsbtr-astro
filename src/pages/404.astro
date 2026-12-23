@@ -1,0 +1,55 @@
+---
+import PageIntro from "@/components/site/PageIntro.astro";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site title="Page not found" noindex>
+  <PageIntro title="Nothing here">
+    <p>This address doesn't lead anywhere. The page may have moved, or the link has a typo.</p>
+    <p class="mt-8 flex flex-wrap gap-3 text-foreground">
+      <a class="pill" href="/">
+        Back to the start
+      </a>
+      <a class="pill" href="/stack">
+        What I build with
+      </a>
+    </p>
+  </PageIntro>
+</Site>
+
+<script>
+  import { wantsMotion } from "@/lib/motion/preference";
+
+  /** The full stop has nothing to hold on to here: it falls and rolls away. */
+  const stop = document.querySelector<HTMLElement>("[data-title-stop]");
+  const floor = document.querySelector<HTMLElement>("footer");
+
+  if (stop && floor && wantsMotion()) {
+    const from = stop.getBoundingClientRect();
+    const fall = Math.max(
+      40,
+      Math.min(floor.getBoundingClientRect().top, window.innerHeight) - from.bottom
+    );
+    /** Out of the window, and then some. */
+    const roll = window.innerWidth - from.left + from.width;
+    /** So far along the floor, and so high above it, as a share of the fall. */
+    const at = (along: number, height: number) => `${along * roll}px ${fall * (1 - height)}px`;
+    const down = "cubic-bezier(0.5, 0, 0.9, 0.55)";
+    const up = "cubic-bezier(0.1, 0.5, 0.5, 1)";
+
+    const animation = stop.animate(
+      [
+        { translate: "0 0", easing: down },
+        { translate: at(0.01, 0), offset: 0.19, easing: up },
+        { translate: at(0.1, 0.26), offset: 0.3, easing: down },
+        { translate: at(0.2, 0), offset: 0.41, easing: up },
+        { translate: at(0.27, 0.06), offset: 0.48, easing: down },
+        { translate: at(0.34, 0), offset: 0.55, easing: "linear" },
+        { translate: at(1, 0) },
+      ],
+      { duration: 3000, delay: 500, fill: "forwards" }
+    );
+    // Gone is gone, even if the window grows.
+    void animation.finished.then(() => (stop.style.visibility = "hidden"));
+  }
+</script>

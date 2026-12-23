@@ -1,0 +1,15 @@
+---
+import { InviteRequired } from "@/features/auth/components/invite-required";
+import { SignupForm } from "@/features/auth/components/signup-form";
+import Account from "@/layouts/Account.astro";
+import { auth } from "@/server/auth";
+
+export const prerender = false;
+
+// Nobody should fill in a form that is going to be refused.
+const isInvited = await auth.api.canSignUp({ headers: Astro.request.headers });
+---
+
+<Account title="Create an account" layout="form">
+  {isInvited ? <SignupForm client:load /> : <InviteRequired />}
+</Account>

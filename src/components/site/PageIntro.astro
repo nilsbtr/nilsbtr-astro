@@ -1,0 +1,59 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const words = title.split(" ");
+const last = words.pop();
+---
+
+<header class="page-intro">
+  {/* Titles are sentences here, and sentences end in the site's full stop. */}
+  <h1 class="display">
+    {words.map((word) => `${word} `)}
+    <span class="end">
+      {last}
+      <i class="title-stop" data-title-stop aria-hidden="true" />
+    </span>
+  </h1>
+  <div class="page-intro-text">
+    <slot />
+  </div>
+</header>
+
+<style>
+  .page-intro {
+    display: grid;
+    gap: 1.75rem;
+    padding: calc(var(--header-height) + clamp(2.5rem, 11vh, 7rem)) var(--gutter)
+      clamp(2.5rem, 7vh, 5rem);
+  }
+
+  h1 {
+    font-size: var(--title-size);
+  }
+
+  .end {
+    white-space: nowrap;
+  }
+
+  .page-intro-text {
+    max-width: 38rem;
+    font-size: 1.1875rem;
+    line-height: 1.55;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 40rem) {
+    .page-intro {
+      gap: 1.25rem;
+      padding-top: calc(var(--header-height) + 2.5rem);
+      padding-bottom: 2rem;
+    }
+
+    .page-intro-text {
+      font-size: 1.0625rem;
+    }
+  }
+</style>

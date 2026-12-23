@@ -1,0 +1,569 @@
+---
+import { DETAILS } from "./details";
+import { PIECE_SECONDS } from "./piece";
+
+const LAST = DETAILS.length - 1;
+---
+
+<div class="stage">
+  <h2 class="display phrase">
+    and fussing over the small details that make software feel{" "}
+    <span class="end">
+      <span data-last-word>considered</span>
+      <span class="full-stop" data-full-stop>
+        .
+      </span>
+    </span>
+  </h2>
+
+  <div class="workbench" data-details>
+    <div class="bench">
+      <div class="player" data-player data-level={LAST}>
+        <div class="cover" data-cover aria-hidden="true">
+          {[5, 4, 3.4, 2.7, 2, 1.5].map((width) => (
+            <i data-cover-string style={`height:${width / 21.6}em`} />
+          ))}
+        </div>
+        <div class="track-info">
+          <p class="title" data-title>
+            Six strings
+          </p>
+          <p class="artist" data-artist>
+            Your browser
+          </p>
+        </div>
+        <button type="button" class="play" data-play aria-pressed="false" aria-label="Play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              class="icon-play"
+              d="M7 4.8v14.4a1 1 0 0 0 1.53.85l11.3-7.2a1 1 0 0 0 0-1.7l-11.3-7.2A1 1 0 0 0 7 4.8Z"
+            ></path>
+            <path class="icon-pause" d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"></path>
+          </svg>
+        </button>
+        <div class="progress" data-bar aria-hidden="true">
+          <i data-progress></i>
+        </div>
+        <div class="times" aria-hidden="true">
+          <span class="elapsed" data-elapsed>
+            <b>0</b>:<b>0</b>
+            <b>7</b>
+          </span>
+          <span>0:{PIECE_SECONDS}</span>
+        </div>
+      </div>
+      <svg class="guides" data-guides aria-hidden="true"></svg>
+      <div class="loupe" data-loupe aria-hidden="true" inert>
+        <div class="loupe-view" data-loupe-view>
+          <svg class="guides" data-guides></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="control">
+      <p class="detail" data-detail>
+        {DETAILS[LAST]}
+      </p>
+      <div class="slider" data-slider>
+        <input
+          type="range"
+          min="0"
+          max={LAST}
+          step="1"
+          value={LAST}
+          aria-label="Details added"
+          aria-valuetext={`${LAST} of ${LAST}: ${DETAILS[LAST]}`}
+          data-range
+        />
+        <div class="notches" aria-hidden="true">
+          {DETAILS.map(() => (
+            <i />
+          ))}
+        </div>
+      </div>
+      <p class="hint">
+        <span data-count>{LAST}</span> of {LAST} details. Drag to compare.
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage {
+    /* One em of the player. It is 25 of them wide. */
+    --unit: clamp(0.62rem, min(1.68vw, 3.05svh), 1.75rem);
+    --phrase-size: clamp(1.9rem, min(4.6vw, 11svh), 6.5rem);
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(25 * var(--unit));
+    align-items: center;
+    gap: 2.5rem clamp(2rem, 4.5vw, 5.5rem);
+  }
+
+  .phrase {
+    line-height: 1.02;
+  }
+
+  .end {
+    white-space: nowrap;
+  }
+
+  .full-stop {
+    color: var(--dot);
+  }
+
+  /* The player changes size with its details. It grows upward, so the slider stays put. */
+  .workbench {
+    display: grid;
+    grid-template-rows: calc(10.4 * var(--unit)) auto;
+    gap: calc(1.6 * var(--unit));
+  }
+
+  .bench {
+    position: relative;
+    align-self: end;
+    font-size: var(--unit);
+  }
+
+  .guides {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .guides :global(path) {
+    fill: none;
+    stroke: var(--brand);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  .guides :global(rect) {
+    fill: color-mix(in oklab, var(--dot) 14%, transparent);
+    stroke: color-mix(in oklab, var(--dot) 65%, transparent);
+    stroke-width: 1;
+  }
+
+  /* Spacing is measured inside the card, so it ends at the card's corners. */
+  .guides:has(:global(rect)) {
+    clip-path: inset(0 round 1.75em);
+  }
+
+  .guides :global(.on-button) {
+    stroke: var(--card);
+  }
+
+  /* As round as the dot, and rimmed in its color. */
+  .loupe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 8.2em;
+    height: 8.2em;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--background);
+    box-shadow:
+      0 0 0 2px var(--dot),
+      0 6px 18px -8px rgb(0 0 0 / 0.5);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .loupe-view {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+  }
+
+  .loupe .player {
+    --glide: 260ms var(--ease-out);
+
+    box-shadow: none;
+  }
+
+  .loupe .guides :global(path) {
+    /* Enlarged with everything else in there. */
+    stroke-width: 0.7;
+  }
+
+  /* The player as it should be. Each missing detail is undone below. */
+  .player {
+    --glide: 500ms var(--ease-out);
+
+    display: grid;
+    grid-template-columns: 5em 1fr 3.5em;
+    align-items: center;
+    gap: 1em;
+    padding: 1em;
+    border: 1px solid var(--border);
+    border-radius: 1.75em;
+    background: var(--card);
+    box-shadow: var(--shadow-float);
+    transition:
+      border-radius var(--glide),
+      border-color var(--glide),
+      background var(--glide),
+      box-shadow var(--glide),
+      padding var(--glide),
+      gap var(--glide);
+  }
+
+  .player.is-measuring,
+  .player.is-measuring * {
+    transition: none !important;
+  }
+
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.36em;
+    aspect-ratio: 1;
+    overflow: hidden;
+    /* The card's radius less everything between the two corners, its border included. */
+    border-radius: calc(0.75em - 1px);
+    background: color-mix(in oklab, var(--foreground) 14%, var(--card));
+    transition: border-radius var(--glide);
+  }
+
+  .cover i {
+    background: var(--foreground);
+  }
+
+  .title {
+    font-size: 1.2em;
+    font-weight: 620;
+    line-height: 1.3;
+    transition:
+      font-size var(--glide),
+      font-weight var(--glide);
+  }
+
+  .title,
+  .artist {
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .track-info {
+    min-width: 0;
+  }
+
+  .artist,
+  .times {
+    font-size: 0.875em;
+    color: var(--muted-foreground);
+    transition:
+      font-size var(--glide),
+      color var(--glide),
+      margin var(--glide);
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    width: 3.5em;
+    height: 3.5em;
+    border-radius: 50%;
+    background: var(--foreground);
+    color: var(--card);
+    transition: scale 130ms ease-out;
+  }
+
+  .player[data-level="6"] .play:active {
+    scale: 0.9;
+  }
+
+  .play svg {
+    width: 1.4em;
+    fill: currentColor;
+    translate: 0.05em 0;
+    transition:
+      translate var(--glide),
+      width var(--glide);
+  }
+
+  .icon-pause,
+  .play[aria-pressed="true"] .icon-play {
+    display: none;
+  }
+
+  .play[aria-pressed="true"] .icon-pause {
+    display: block;
+  }
+
+  .play[aria-pressed="true"] svg {
+    translate: 0 0;
+  }
+
+  .progress {
+    grid-column: 1 / -1;
+    height: 0.375em;
+    margin-top: 0.1em;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--foreground) 16%, transparent);
+    transition:
+      border-radius var(--glide),
+      margin var(--glide);
+  }
+
+  .progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--foreground);
+    transform: scaleX(0.41);
+    transform-origin: left;
+  }
+
+  .times {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    margin-top: -0.6em;
+    line-height: 1.5;
+  }
+
+  /* Cells of one width. The font has such digits too, but slashes their zeros. */
+  .elapsed b {
+    display: inline-block;
+    width: 0.64em;
+    font-weight: inherit;
+    text-align: center;
+  }
+
+  /* Without detail 5: spacing by accident. */
+  .player:is(
+    [data-level="0"],
+    [data-level="1"],
+    [data-level="2"],
+    [data-level="3"],
+    [data-level="4"]
+  ) {
+    gap: 0.35em 2em;
+    padding: 0.4em 1.75em 1.15em 0.4em;
+
+    .progress {
+      margin-top: 1em;
+    }
+
+    .times {
+      margin-top: 0.1em;
+    }
+  }
+
+  /* Without detail 4: everything equally loud. */
+  .player:is([data-level="0"], [data-level="1"], [data-level="2"], [data-level="3"]) {
+    .title,
+    .artist,
+    .times {
+      font-size: 1em;
+      font-weight: 450;
+      color: var(--foreground);
+    }
+  }
+
+  /* Without detail 3: digits of different widths. */
+  .player:is([data-level="0"], [data-level="1"], [data-level="2"]) .elapsed b {
+    width: auto;
+  }
+
+  /* Next to the digits the bar would be the brightest thing in the loupe. */
+  .loupe .player[data-level="3"] .progress {
+    opacity: 0.25;
+  }
+
+  /* Without detail 2: centered by the box, which looks off to the left. */
+  .player:is([data-level="0"], [data-level="1"]) .play[aria-pressed="false"] svg {
+    width: 1.7em;
+    translate: -0.2em 0;
+  }
+
+  /* Without detail 1: the inner corner rounder than the outer one. */
+  .player[data-level="0"] {
+    border-color: color-mix(in oklab, var(--foreground) 34%, transparent);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+
+    .cover {
+      border-radius: 1.6em;
+    }
+
+    .progress {
+      border-radius: 0;
+    }
+  }
+
+  /* Level 1 pads by accident, but its corners already share a center. */
+  .player:is([data-level="1"], [data-level="2"], [data-level="3"], [data-level="4"]) .cover {
+    border-radius: calc(1.35em - 1px);
+  }
+
+  .detail {
+    display: grid;
+    align-content: end;
+    min-height: 2.9em;
+    font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .slider {
+    position: relative;
+    margin-top: 0.75rem;
+  }
+
+  input {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    cursor: grab;
+  }
+
+  input:active {
+    cursor: grabbing;
+  }
+
+  input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+
+  input::-moz-range-track {
+    height: 2px;
+    background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  }
+
+  input::-webkit-slider-thumb {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: calc(-0.875rem + 1px);
+    appearance: none;
+    border: 0 solid var(--foreground);
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0 solid var(--foreground);
+    border-radius: 50%;
+    background: var(--dot);
+  }
+
+  input:focus-visible {
+    outline-offset: 0;
+    border-radius: 999px;
+  }
+
+  .notches {
+    position: absolute;
+    inset: 0 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .notches i {
+    width: 2px;
+    height: 0.75rem;
+    margin-inline: -1px;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--foreground) 45%, transparent);
+  }
+
+  .hint {
+    margin-top: 0.25rem;
+    font-size: var(--small);
+    color: var(--muted-foreground);
+    transition: opacity 200ms;
+  }
+
+  /* There is nothing left to drag. */
+  :global(.journey) [data-left] .hint {
+    opacity: 0;
+  }
+
+  /* On the journey the traveling dot is the thumb and the full stop. */
+  :global(.journey) input::-webkit-slider-thumb {
+    background: transparent;
+  }
+
+  :global(.journey) input::-moz-range-thumb {
+    background: transparent;
+  }
+
+  /* Once it has gone, an empty handle stays behind. */
+  :global(.journey) [data-left] input::-webkit-slider-thumb {
+    border-width: 2px;
+    background: var(--background);
+  }
+
+  :global(.journey) [data-left] input::-moz-range-thumb {
+    border-width: 2px;
+    background: var(--background);
+  }
+
+  :global(.journey) .full-stop {
+    visibility: hidden;
+  }
+
+  /* A window lying on its side: everything still fits, just closer together. */
+  @media (max-height: 34rem) {
+    .workbench {
+      gap: 0.5rem;
+    }
+
+    .detail {
+      min-height: 0;
+    }
+
+    .slider {
+      margin-top: 0;
+    }
+
+    .hint {
+      display: none;
+    }
+  }
+
+  @media (max-width: 62rem) and (min-height: 34rem) {
+    .stage {
+      --unit: min(1.9rem, 2.4svh, calc((100vw - 2 * var(--gutter)) / 25));
+      --phrase-size: clamp(2.1rem, min(10.6vw, 7svh), 4.5rem);
+
+      grid-template-columns: minmax(0, 1fr);
+      align-content: safe center;
+      gap: clamp(1rem, 3.4svh, 2rem);
+    }
+
+    .workbench {
+      gap: 1rem;
+      width: 100%;
+      max-width: calc(25 * var(--unit));
+    }
+
+    .slider {
+      margin-top: 0.25rem;
+    }
+  }
+</style>

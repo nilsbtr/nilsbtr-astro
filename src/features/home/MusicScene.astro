@@ -1,0 +1,276 @@
+---
+import { socialHref } from "@/config/social";
+
+/** Six strings, from the thickest to the thinnest. */
+const STRINGS = [
+  { width: 5, note: "E" },
+  { width: 4.2, note: "A" },
+  { width: 3.4, note: "D" },
+  { width: 2.6, note: "G" },
+  { width: 2, note: "B" },
+  { width: 1.5, note: "e" },
+];
+
+const GLOW = [
+  [8, 0.05],
+  [4.5, 0.09],
+  [2.2, 0.16],
+];
+
+/** Frets sit where they do on a guitar, each a little closer to the last than the one before. */
+const FRETS = Array.from({ length: 5 }, (_, index) => {
+  const position = (fret: number) => 1 - 2 ** (-fret / 12);
+  return (position(index + 1) / position(6)) * 100;
+});
+---
+
+<div class="stage">
+  <div class="standing">
+    {/* At rest it clears the string around the two characters that hang below the line. */}
+    <p class="display phrase halo" aria-hidden="true">
+      listenin<b>g</b> to{" "}
+      <span>
+        music<b>,</b>
+      </span>
+    </p>
+    <h2 class="display phrase" data-on-string>
+      listening to music,
+    </h2>
+  </div>
+
+  <div class="strings" data-strings>
+    <div class="frets" aria-hidden="true">
+      {FRETS.map((position) => (
+        <i style={`left:${position.toFixed(2)}%`} />
+      ))}
+    </div>
+    <svg aria-hidden="true" preserveAspectRatio="none">
+      {STRINGS.map(({ width }) => (
+        <g data-string>
+          {/* Wide and faint to narrow and less so, which looks like light around it. */}
+          {GLOW.map(([spread, strength]) => (
+            <path class="glow" style={`--width:${width * spread}px;--strength:${strength}`} />
+          ))}
+          <path style={`--width:${width}px`} />
+        </g>
+      ))}
+    </svg>
+    <div class="rest" aria-hidden="true">
+      {STRINGS.map(({ width }) => (
+        <span style={`height:${width}px`} />
+      ))}
+    </div>
+    <div class="notes" aria-hidden="true">
+      {STRINGS.map(({ note }) => (
+        <span data-note>{note}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="row">
+    <p class="aside">
+      <span class="for-cursors">Run your cursor across them, or press 1 to 6.</span>
+      <span class="for-fingers">Tap a string.</span> See what's playing on{" "}
+      <a class="link" href={socialHref("Spotify")} rel="me noopener">
+        Spotify
+      </a>{" "}
+      or{" "}
+      <a class="link" href={socialHref("stats.fm")} rel="me noopener">
+        stats.fm
+      </a>
+      .
+    </p>
+    <button type="button" class="pill" data-sound aria-pressed="false" hidden>
+      Turn sound on
+    </button>
+  </div>
+</div>
+
+<style>
+  .stage {
+    --phrase-size: clamp(2.4rem, min(8.9vw, 18svh), 9.5rem);
+
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  /* The headline stands on the first string. */
+  .standing {
+    position: relative;
+    z-index: 1;
+    margin-bottom: calc(var(--phrase-size) * -0.085);
+    pointer-events: none;
+  }
+
+  .phrase {
+    position: relative;
+  }
+
+  /*
+   * The g and the comma hang over the string instead of melting into it. Strings
+   * that move have gaps there; behind those at rest lies an outline of the two.
+   */
+  .halo {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    text-wrap: balance;
+    user-select: none;
+  }
+
+  :global(.journey) .halo {
+    display: none;
+  }
+
+  .halo span {
+    white-space: nowrap;
+  }
+
+  .halo b {
+    display: inline-block;
+    font-weight: inherit;
+    -webkit-text-stroke: 0.13em var(--background);
+  }
+
+  .strings {
+    position: relative;
+    min-height: min(44svh, 26rem);
+    margin: 0 calc(var(--gutter) * -1) clamp(2.5rem, 8vh, 5rem);
+    touch-action: pan-y;
+  }
+
+  /* Just enough of a neck to tell it from ruled paper. */
+  .frets i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in oklab, var(--foreground) 17%, transparent);
+  }
+
+  .notes {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    justify-content: space-between;
+    padding-right: calc(var(--gutter) * 0.45);
+    pointer-events: none;
+  }
+
+  /* No height of its own, so each name sits right on its string. */
+  .notes span {
+    height: 0;
+    font-size: 0.875rem;
+    line-height: 1;
+    translate: 0 -1.4em;
+    color: color-mix(in oklab, var(--brand) calc(var(--warmth, 0) * 100%), var(--muted-foreground));
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* A string that has just been plucked still carries some of the dot's color. */
+  path {
+    fill: none;
+    stroke-width: calc(var(--width) * var(--gauge, 1));
+    --wire: color-mix(in oklab, var(--foreground) 78%, var(--background));
+
+    stroke: color-mix(in oklab, var(--dot) calc(var(--warmth, 0) * 100%), var(--wire));
+    vector-effect: non-scaling-stroke;
+  }
+
+  path.glow {
+    stroke: var(--dot);
+    stroke-linecap: round;
+    opacity: calc(var(--warmth, 0) * var(--strength));
+  }
+
+  /* The same strings at rest, for when nothing on the page moves. */
+  .rest {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .rest span {
+    background: var(--foreground);
+  }
+
+  :global(.journey) .rest {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  /* Without the script nothing here can be plucked. */
+  :global(html:not(.journey)) :is(.for-cursors, .for-fingers),
+  .for-fingers {
+    display: none;
+  }
+
+  @media (max-height: 34rem) {
+    .strings {
+      --gauge: 0.6;
+
+      min-height: 0;
+      margin-bottom: 1.25rem;
+    }
+
+    .notes span {
+      font-size: 0.75rem;
+      translate: 0 -1.2em;
+    }
+  }
+
+  /* On a tablet held upright they would drift apart. */
+  @media (min-width: 40rem) and (max-width: 62rem) and (min-height: 48rem) {
+    .stage {
+      grid-template-rows: auto minmax(0, 30rem) auto;
+      align-content: center;
+    }
+  }
+
+  @media (max-width: 40rem) and (min-height: 34rem) {
+    /* The strings keep the distance of a neck instead of filling a tall window. */
+    .stage {
+      --phrase-size: 15.6vw;
+
+      grid-template-rows: auto minmax(0, 38svh) auto;
+      align-content: safe center;
+    }
+
+    .strings {
+      min-height: 0;
+    }
+
+    /* Found before the strings have gone by. */
+    .row .pill {
+      order: -1;
+    }
+  }
+
+  @media (hover: none) {
+    .for-cursors {
+      display: none;
+    }
+
+    :global(.journey) .for-fingers {
+      display: inline;
+    }
+  }
+</style>

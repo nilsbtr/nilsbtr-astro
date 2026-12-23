@@ -1,0 +1,9 @@
+---
+import handwriting from "@/assets/handwriting.json";
+
+const { viewBox, d } = handwriting.wordmark;
+---
+
+<svg viewBox={viewBox.join(" ")} fill="currentColor" aria-hidden="true" focusable="false">
+  <path d={d}></path>
+</svg>

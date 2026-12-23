@@ -1,0 +1,90 @@
+---
+import { type ComponentProps } from "astro/types";
+import { Font } from "astro:assets";
+
+import Seo from "@/components/site/Seo.astro";
+import { siteConfig } from "@/config/site";
+
+type Props = ComponentProps<typeof Seo> & {
+  lang?: string;
+  bodyClass?: string;
+};
+
+const { lang = "en", bodyClass, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Runs before first paint: the saved choices, and whether the page may move. */}
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let theme = "dark";
+        try {
+          theme = localStorage.getItem("theme") || theme;
+          if (theme === "system")
+            theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          if (localStorage.getItem("analytics-consent")) root.classList.add("consent-answered");
+        } catch {}
+        root.classList.toggle("dark", theme === "dark");
+        root.style.colorScheme = theme;
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("motion");
+        // Leaving again before the page has finished moving in is nothing to report.
+        for (const type of ["pageswap", "pagereveal"])
+          addEventListener(type, ({ viewTransition }) => {
+            viewTransition?.ready.catch(() => {});
+            viewTransition?.finished.catch(() => {});
+          });
+      })();
+    </script>
+    <Font cssVariable="--font-site-sans" preload />
+    <Font cssVariable="--font-site-mono" />
+    <Seo {...seo} />
+    <meta
+      name="theme-color"
+      content={siteConfig.themeColor.dark}
+      data-light={siteConfig.themeColor.light}
+      data-dark={siteConfig.themeColor.dark}
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a href="#content" class="skip-link">
+      Skip to content
+    </a>
+    <slot />
+    <script>
+      import { initConsent } from "@/components/site/scripts/consent";
+
+      initConsent();
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    background: var(--foreground);
+    color: var(--background);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    translate: 0 -200%;
+  }
+
+  .skip-link:focus {
+    translate: 0 0;
+  }
+</style>

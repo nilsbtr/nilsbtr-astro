@@ -1,0 +1,323 @@
+---
+import ReadingNav from "@/components/site/ReadingNav.astro";
+
+import Mark from "./Mark.astro";
+import ToolRow from "./ToolRow.astro";
+import { LEARNING, TECH_STACK } from "./data";
+
+const categories = [
+  ...TECH_STACK,
+  {
+    id: "learning",
+    label: "Learning now",
+    caption: "Things I'm actively picking up.",
+    core: LEARNING,
+    more: undefined,
+  },
+].map((category) => {
+  // A language that names its category becomes the heading instead of repeating it.
+  const [first, ...rest] = category.core;
+  const lead = first.name === category.label ? first : undefined;
+  return {
+    ...category,
+    lead,
+    caption: category.caption ?? lead?.description,
+    core: lead ? rest : category.core,
+  };
+});
+
+/** What most of the work is done in. */
+const MAIN = ["typescript", "go", "python"];
+
+const sections = categories.map(({ id, label }) => ({ id, title: label }));
+---
+
+<div class="layout" data-stack>
+  <ReadingNav label="Categories" sections={sections} class="nav">
+    <div class="showcase" data-showcase aria-hidden="true"></div>
+  </ReadingNav>
+
+  <div class="categories">
+    {categories.map((category) => (
+      <section id={category.id} aria-labelledby={`${category.id}-title`}>
+        <div class:list={["category-head", { main: MAIN.includes(category.id) }]}>
+          <h2 id={`${category.id}-title`}>
+            {category.lead ? (
+              <a href={category.lead.href} rel="noopener" data-tool>
+                <Mark mark={category.lead.mark} />
+                <span>
+                  {category.label}
+                  {/* "Go" alone says little about where a link leads. */}
+                  <span class="sr-only">language</span>
+                </span>
+              </a>
+            ) : (
+              category.label
+            )}
+          </h2>
+          {category.caption && <p>{category.caption}</p>}
+        </div>
+
+        <ul class="tools">
+          {category.core.map((tech) => (
+            <ToolRow tech={tech} />
+          ))}
+        </ul>
+
+        {category.more && (
+          <div class="more">
+            {category.more.map((group) => (
+              <div>
+                <h3>{group.label ?? "Also"}</h3>
+                <ul>
+                  {group.items.map((tech) => {
+                    const Tag = tech.href ? "a" : "span";
+                    return (
+                      <li>
+                        <Tag
+                          href={tech.href}
+                          rel={tech.href ? "noopener" : undefined}
+                          title={tech.description}
+                          data-tool
+                        >
+                          {/* Initials would be too small to read here. */}
+                          {tech.mark.path && <Mark mark={tech.mark} class="size-4" />}
+                          {tech.name}
+                          {tech.badge && <small>{tech.badge}</small>}
+                        </Tag>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { initStack } from "./scripts/stack";
+
+  initStack();
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(11rem, 0.3fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 7rem);
+    padding: 0 var(--gutter) 6rem;
+  }
+
+  /* The logo of the language being read about, or of the tool being pointed at. */
+  .showcase {
+    position: relative;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin-top: 2rem;
+    color: color-mix(in oklab, var(--foreground) 34%, var(--background));
+    transition: opacity 250ms;
+  }
+
+  /* Before that it would be cut off by the lower edge of the window. */
+  .nav:not([data-stuck]) .showcase {
+    opacity: 0;
+  }
+
+  .showcase :global(svg) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-height: 40rem) {
+    .showcase {
+      display: none;
+    }
+  }
+
+  .categories {
+    display: grid;
+    gap: clamp(4rem, 10vh, 7rem);
+  }
+
+  .category-head {
+    display: grid;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+    font-weight: 560;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .main h2 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+  }
+
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32em;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.16em;
+    transition: text-decoration-color 200ms;
+  }
+
+  h2 a:hover {
+    text-decoration-color: var(--dot);
+  }
+
+  h2 a > :global(svg) {
+    width: 0.78em;
+    height: 0.78em;
+    transition: scale 450ms cubic-bezier(0.34, 1.7, 0.5, 1);
+  }
+
+  /* On wide screens the same logo stands large beside the list already. */
+  @media (min-width: 56rem) {
+    h2 a > :global(svg) {
+      display: none;
+    }
+  }
+
+  h2 a:hover > :global(svg) {
+    scale: 1.12;
+  }
+
+  .category-head p {
+    max-width: 48ch;
+    color: var(--muted-foreground);
+  }
+
+  .more {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 1.75rem;
+  }
+
+  .more > div {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    gap: 0.35rem 1.25rem;
+  }
+
+  h3 {
+    padding-block: 0.3rem;
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+
+  .more ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.6rem;
+  }
+
+  .more li > * {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.3rem;
+  }
+
+  .more a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--dot);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+  }
+
+  small {
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .nav {
+      display: block;
+      top: calc(var(--header-height) - 0.5rem);
+      z-index: 2;
+      margin-inline: calc(var(--gutter) * -1);
+      background: linear-gradient(var(--background) 80%, transparent);
+    }
+
+    .nav :global(ul) {
+      display: flex;
+      gap: 1.4rem;
+      overflow-x: auto;
+      padding: 0.35rem 4rem 1rem var(--gutter);
+      scrollbar-width: none;
+      /* More to the right than fits. */
+      mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+    }
+
+    .nav :global(li) {
+      flex: none;
+    }
+
+    .nav :global(a) {
+      padding-block: 0.6rem;
+    }
+
+    /* Side by side, the dot goes below, so nothing has to make room. */
+    .nav :global(a[aria-current]) {
+      translate: 0;
+    }
+
+    .nav::before {
+      display: none;
+    }
+
+    .nav :global(a::before) {
+      content: "";
+      position: absolute;
+      bottom: 0.1rem;
+      left: 50%;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      border-radius: 50%;
+      background: var(--dot);
+      scale: 0;
+      transition: scale 400ms cubic-bezier(0.34, 1.7, 0.5, 1);
+    }
+
+    .nav :global(a[aria-current]::before) {
+      scale: 1;
+    }
+
+    /* The categories stay in view above the heading. */
+    section {
+      scroll-margin-top: 2.5rem;
+    }
+
+    .showcase {
+      display: none;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .layout {
+      gap: 1rem;
+    }
+
+    .more > div {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

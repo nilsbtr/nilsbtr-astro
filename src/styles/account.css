@@ -1,0 +1,34 @@
+/*
+ * The pages around an account, with the animations their menus and dialogs use.
+ * A new page or feature of that kind has to be named here.
+ */
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "./theme.css";
+
+@source "../pages/{dashboard,invite,login,profile,signup}*";
+@source "../layouts/{Account,Base}.astro";
+@source "../components";
+@source "../features/{admin,auth,profile}";
+
+@layer components {
+  /* Dashboard blocks settle in one after the other. */
+  .settle > * {
+    animation: settle 420ms var(--ease-out) backwards;
+  }
+
+  .settle > :nth-child(2) {
+    animation-delay: 50ms;
+  }
+
+  .settle > :nth-child(n + 3) {
+    animation-delay: 100ms;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

@@ -1,0 +1,20 @@
+---
+import PageIntro from "@/components/site/PageIntro.astro";
+import Stack from "@/features/stack/Stack.astro";
+import Site from "@/layouts/Site.astro";
+---
+
+<Site
+  title="Stack"
+  description="What Nils Böttcher builds with: fullstack TypeScript by default, Go and Python where they fit, and what he is learning right now."
+  pageType="CollectionPage"
+>
+  <PageIntro title="What I build with">
+    <p>
+      I mostly work fullstack in TypeScript, use Go for backends when performance matters, and
+      Python for AI features and small scripts.
+    </p>
+  </PageIntro>
+
+  <Stack />
+</Site>

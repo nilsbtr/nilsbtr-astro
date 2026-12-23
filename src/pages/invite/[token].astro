@@ -1,0 +1,12 @@
+---
+import { InviteActivation } from "@/features/auth/components/invite-activation";
+import Account from "@/layouts/Account.astro";
+
+export const prerender = false;
+
+const { token = "" } = Astro.params;
+---
+
+<Account title="Invitation" layout="form">
+  <InviteActivation client:load token={token} />
+</Account>

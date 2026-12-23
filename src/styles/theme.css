@@ -1,0 +1,298 @@
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Ink, paper and sand. The three colors of the site: warm near-black, warm
+ * off-white, and the sand of the full stop after the name. Everything else is
+ * a mix of ink and paper. Sand marks one thing at a time.
+ */
+:root {
+  --ink: #141412;
+  --paper: #f0ede4;
+  --sand: #dcc294;
+
+  --background: var(--paper);
+  --foreground: #26231d;
+  --card: #f7f5ee;
+  --card-foreground: var(--foreground);
+  --popover: #faf8f2;
+  --popover-foreground: var(--foreground);
+  --primary: #26231d;
+  --primary-foreground: #faf8f2;
+  --secondary: #e3ddcd;
+  --secondary-foreground: var(--foreground);
+  --muted: #e8e3d6;
+  --muted-foreground: #645c4d;
+  --accent: #e3ddcd;
+  --accent-foreground: var(--foreground);
+  --destructive: #b3261e;
+  --destructive-foreground: #faf8f2;
+  --border: #d8d1c0;
+  --input: #9a917e;
+  --ring: #7a5f2c;
+  /* Sand, darkened until it reads as text on paper (5.1:1). */
+  --brand: #7a5f2c;
+  /* The dot itself. Deeper than on ink, so it stands out from paper (3:1). */
+  --dot: #ad813a;
+  --glow: rgb(226 178 92 / 0.2);
+
+  --radius: 0.75rem;
+  --shadow-float: 0 1px 2px rgb(60 48 24 / 0.06), 0 18px 48px -18px rgb(60 48 24 / 0.28);
+
+  --title-size: clamp(2.9rem, 8.6vw, 8.75rem);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --header-height: 4.5rem;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: light;
+}
+
+.dark {
+  --background: var(--ink);
+  --foreground: #faf8f2;
+  --card: #1c1b18;
+  --popover: #211f1c;
+  --primary: var(--paper);
+  --primary-foreground: var(--ink);
+  --secondary: #2c2a25;
+  --muted: #24221e;
+  --muted-foreground: #aba395;
+  --accent: #2c2a25;
+  --destructive: #f2877d;
+  --destructive-foreground: var(--ink);
+  --border: #312e29;
+  --input: #6b655a;
+  --ring: var(--sand);
+  --brand: var(--sand);
+  --dot: var(--sand);
+  --glow: rgb(220 194 148 / 0.13);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 64px -20px rgb(0 0 0 / 0.75);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-sand: var(--sand);
+  --color-dot: var(--dot);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+
+  --font-sans: var(--font-site-sans);
+  --font-mono: var(--font-site-mono);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+}
+
+@theme {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    letter-spacing: -0.008em;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--sand);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  /* Password fields bring their own show/hide toggle; drop the one Edge adds. */
+  input::-ms-reveal {
+    display: none;
+  }
+}
+
+@layer components {
+  /* Headline voice: wide, close-set, medium weight. The gym scene turns it up. */
+  .display {
+    font-weight: 560;
+    font-stretch: 112%;
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+  }
+
+  /* A link in running text. */
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.28em;
+    transition:
+      text-decoration-color 200ms,
+      text-underline-offset 300ms var(--ease-out);
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+    text-underline-offset: 0.4em;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.15rem;
+    border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition:
+      background-color 200ms,
+      border-color 200ms,
+      color 200ms,
+      scale 300ms var(--ease-out);
+  }
+
+  .pill:hover {
+    background: var(--foreground);
+    border-color: var(--foreground);
+    color: var(--background);
+  }
+
+  .pill:active {
+    scale: 0.97;
+  }
+
+  /*
+   * The dot from the homepage, at the end of a title. The browser moves it here
+   * when the page changes.
+   */
+  .title-stop {
+    view-transition-name: dot;
+    display: inline-block;
+    width: 0.19em;
+    height: 0.19em;
+    margin-left: 0.05em;
+    border-radius: 50%;
+    background: var(--dot);
+  }
+}
+
+/*
+ * Moving between pages. The browser cross-fades the documents itself; the
+ * header keeps still because it is the same thing on both sides.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: 180ms var(--ease-in-out) both page-out;
+  }
+
+  ::view-transition-new(root) {
+    animation: 420ms var(--ease-out) both page-in;
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* The theme switch grows as a circle from its button; see theme-toggle.ts. */
+html[data-theme-switching] {
+  /* Nothing may stand outside the picture the circle uncovers. */
+  & * {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

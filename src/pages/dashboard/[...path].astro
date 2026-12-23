@@ -1,0 +1,19 @@
+---
+import { DashboardApp, getViewName } from "@/features/admin/components/dashboard-app";
+import { toAdminSession } from "@/features/admin/server/session";
+import { loadDashboardView } from "@/features/admin/server/view";
+import Account from "@/layouts/Account.astro";
+
+export const prerender = false;
+
+const admin = toAdminSession(Astro.locals.session ?? null);
+if (!admin) return Astro.redirect("/");
+
+const view = await loadDashboardView(admin, Astro.url);
+if (view.page === "redirect") return Astro.redirect(view.to);
+if (view.page === "not-found") Astro.response.status = 404;
+---
+
+<Account title={getViewName(view)}>
+  <DashboardApp client:load initialView={view} pathname={Astro.url.pathname} />
+</Account>

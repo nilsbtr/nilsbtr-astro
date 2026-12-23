@@ -1,0 +1,878 @@
+---
+import editorDark from "@/assets/projects/wishlist-editor-dark.avif";
+import editorLight from "@/assets/projects/wishlist-editor-light.avif";
+import perkIcons from "@/assets/projects/wishlist-perks.webp";
+
+import Disc from "./Disc.astro";
+import ThemedPicture from "./ThemedPicture.astro";
+import { COLUMNS, FIRST_PICKS, LOGO, describePicks, describeWish } from "./wishlist";
+
+/** Where the sockets are in the picture. They are all one sees of it while it is off. */
+const SOCKETS = [104, 243, 382, 521].flatMap((x, column) =>
+  Array.from({ length: [9, 7, 9, 9][column] }, (_, row) => [x, 179 + row * 39.7])
+);
+/** All icons are in one picture, side by side. */
+const ICONS = COLUMNS.flatMap(({ perks }) => perks);
+const iconAt = (perk: (typeof ICONS)[number]) =>
+  `--at: ${ICONS.indexOf(perk) / (ICONS.length - 1)}`;
+---
+
+<div class="editor" data-wishlist style={`--icons: url("${perkIcons.src}")`}>
+  <Disc risesOnPhones />
+  <div class="whole" data-glass data-sinks>
+    <svg class="idle" viewBox="0 0 1062 663" aria-hidden="true">
+      {SOCKETS.map(([cx, cy]) => (
+        <circle cx={cx} cy={cy} r="15" />
+      ))}
+    </svg>
+    <div class="view" data-lights-up>
+      <ThemedPicture
+        dark={editorDark}
+        light={editorLight}
+        alt="The whole editor: a weapon with its perks in four columns, a line through the chosen ones, its stats below and the saved rolls beside them."
+      />
+    </div>
+  </div>
+  {/* Stands in for it where there is no room. */}
+  <div class="slab" data-glass data-sinks>
+    <div class="idle" aria-hidden="true">
+      {Array.from({ length: 15 }, () => (
+        <i class="hole"></i>
+      ))}
+    </div>
+  </div>
+
+  <div class="board" role="group" aria-label="The wishlist editor, to try out">
+    <div class="weapon">
+      <p class="serif">Fatebringer</p>
+      <p class="chips">
+        <span>Kinetic</span>
+        <span>Primary</span>
+      </p>
+      <p class="quiet">Pick perks, then drop a copy</p>
+    </div>
+
+    <div class="columns" data-columns>
+      {COLUMNS.map(({ label, perks }, column) => (
+        <div class="column" role="group" aria-label={label} data-column>
+          <p class="head">
+            <strong>{label}</strong>
+            <span class:list={{ asked: FIRST_PICKS[column].length }} data-asked>
+              {describePicks(FIRST_PICKS[column].length)}
+            </span>
+          </p>
+          <ul>
+            {perks.map((perk, index) => {
+              const rank = FIRST_PICKS[column].indexOf(index);
+              return (
+                <li>
+                  <button
+                    type="button"
+                    aria-pressed={rank >= 0 ? "true" : "false"}
+                    data-perk
+                    data-rank={rank >= 0 ? rank + 1 : undefined}
+                  >
+                    <i
+                      class="socket"
+                      aria-hidden="true"
+                      data-rank={rank >= 0 ? rank + 1 : undefined}
+                      style={iconAt(perk)}
+                    ></i>
+                    <span>{perk}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+      <svg class="trace" data-trace aria-hidden="true">
+        <path class="trace-glow"></path>
+        <path class="trace-line"></path>
+        <path class="trace-light" pathLength="1"></path>
+        <g class="trace-ends"></g>
+      </svg>
+    </div>
+
+    <p class="wish" data-wish>
+      {describeWish(FIRST_PICKS)}
+    </p>
+
+    <div class="drop">
+      <svg class="logo" viewBox="0 0 64 64" data-logo aria-hidden="true">
+        <defs>
+          <linearGradient id="tile" x2="0" y2="1">
+            <stop stop-color="#ffb53d" />
+            <stop offset="1" stop-color="#ee920a" />
+          </linearGradient>
+          <linearGradient id="part" x2="0" y2="1">
+            <stop stop-color="#3a2d1c" />
+            <stop offset="1" stop-color="#120e09" />
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="15" fill="url(#tile)" />
+        {LOGO.sockets.map(([x]) => (
+          <rect x={x - 6} y="8" width="12" height="48" rx="6" fill="#7a3f00" fill-opacity=".2" />
+        ))}
+        <path class="part" d={LOGO.part} fill="url(#part)" />
+        {LOGO.sockets.map(([x, y], index) => (
+          <circle class="light" cx={x} cy={y} r="4.5" data-light style={`--index:${index}`} />
+        ))}
+      </svg>
+      <p class="verdict" role="status">
+        <strong data-verdict>Test the wish</strong>
+        <span data-reason>Drop a random copy and see what DIM makes of it.</span>
+      </p>
+      <button type="button" class="again" data-drop>
+        Drop a copy
+      </button>
+    </div>
+
+    <ul class="reels" data-reels aria-label="The dropped copy">
+      {COLUMNS.map(({ label }) => (
+        <li data-reel>
+          <span class="window">
+            <span class="strip" data-strip>
+              <span class="empty">{label}</span>
+            </span>
+          </span>
+          <small data-outcome>&nbsp;</small>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
+<script>
+  import { onApproach } from "./scripts/wake";
+
+  onApproach("[data-wishlist]", async (editor) => {
+    (await import("./scripts/wishlist")).initWishlist(editor);
+  });
+</script>
+
+<style>
+  .editor {
+    --ground: oklch(0.885 0.009 85);
+    --well: oklch(0.918 0.008 85);
+    --surface: oklch(0.952 0.006 85);
+    --line: oklch(0.81 0.01 85);
+    --text: oklch(0.25 0.008 70);
+    --quiet: oklch(0.445 0.012 75);
+    --amber: oklch(0.78 0.155 70);
+    --amber-text: oklch(0.45 0.11 56);
+    --amber-line: oklch(0.64 0.155 56);
+    --good: oklch(0.43 0.1 158);
+
+    --board: clamp(40rem, 33vw, 52rem);
+    /* The picture begins behind the board, left of the middle, and reaches the edge of the page. */
+    --begin: min(var(--gutter) + var(--board) - 11rem, 50vw - 10rem);
+    --whole: min(
+      max(122svh, 60rem),
+      max(min(76vw, max(112svh, 60rem)), 100vw + 1.5rem - var(--begin))
+    );
+    /* How much of it is off the page. */
+    --beyond: max(1.5rem, var(--whole) - 100vw + var(--begin));
+    /* A little to the right of the middle, so nothing of the disc shows between the two windows. */
+    --shift: 2.5rem;
+    --disc-left: calc(50% + var(--shift));
+    --wake-x: calc(var(--whole) - 50vw - var(--beyond) + var(--shift));
+
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, var(--board)) minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    font-family: var(--font-editor-sans), var(--font-sans);
+    font-size: clamp(0.9375rem, 0.75vw, 1.125rem);
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: var(--text);
+  }
+
+  :global(.dark) .editor {
+    --ground: oklch(0.2046 0 0);
+    --well: oklch(0.225 0 0);
+    --surface: oklch(0.2686 0 0);
+    --line: oklch(0.3715 0 0);
+    --text: oklch(0.945 0 0);
+    --quiet: oklch(0.735 0 0);
+    --amber: oklch(0.7686 0.1647 70.08);
+    --amber-text: oklch(0.7886 0.1647 70.08);
+    --amber-line: oklch(0.7686 0.1647 70.08);
+    --good: oklch(0.78 0.15 160);
+  }
+
+  /* The real editor stands behind and runs off the page. The dot wakes it in the middle of that. */
+  .whole {
+    --open: circle(90% at var(--wake-x) 50%);
+
+    position: relative;
+    grid-area: 1 / 1 / 2 / 3;
+    justify-self: end;
+    width: var(--whole);
+    margin-right: calc(var(--gutter) * -1 - var(--beyond));
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    overflow: hidden;
+    isolation: isolate;
+    box-shadow: var(--shadow-behind);
+    translate: 0 calc(var(--drift, 0) * 2.5rem);
+    transition: translate 1100ms var(--spring);
+  }
+
+  .whole .view {
+    position: relative;
+    background: var(--ground);
+    clip-path: var(--open);
+    transition: clip-path 1100ms var(--ease-out) 160ms;
+  }
+
+  .whole :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  /* It must not be taken for the one that works, so it fades away toward it. */
+  .whole .view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      var(--ground) 20%,
+      color-mix(in oklab, var(--ground) 64%, transparent) 32%,
+      color-mix(in oklab, var(--ground) 40%, transparent) 62%,
+      color-mix(in oklab, var(--ground) 28%, transparent)
+    );
+  }
+
+  .idle {
+    position: absolute;
+    z-index: -1;
+  }
+
+  svg.idle {
+    inset: 0;
+    width: 100%;
+    fill: none;
+    stroke: rgb(255 255 255 / 0.16);
+    stroke-width: 1.5;
+  }
+
+  .slab {
+    display: none;
+    isolation: isolate;
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: stretch;
+    overflow: hidden;
+    border-radius: 0.9rem;
+    box-shadow: var(--shadow);
+    transition: translate 1100ms var(--spring);
+  }
+
+  .board {
+    grid-area: 1 / 1;
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      var(--shadow);
+    /* Once the lights are on, it steps out in front. It opens from the same point, its shadow with it. */
+    clip-path: circle(200% at var(--from) 50%);
+    transition:
+      clip-path 900ms var(--ease-out) 210ms,
+      translate 1100ms var(--spring) 210ms;
+
+    --from: calc(50vw - var(--gutter) + var(--shift));
+  }
+
+  :global(.motion [data-project]:not([data-awake])) .board {
+    clip-path: circle(0% at var(--from) 50%);
+    translate: 0 var(--sunk);
+    transition: clip-path 260ms;
+  }
+
+  .weapon {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .serif {
+    font-family: var(--font-editor-serif), serif;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .chips {
+    display: flex;
+    gap: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .chips span {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid color-mix(in oklab, var(--text) 34%, transparent);
+    border-radius: 99px;
+    background: color-mix(in oklab, var(--text) 9%, transparent);
+  }
+
+  .quiet {
+    margin-left: auto;
+  }
+
+  .quiet,
+  .head span,
+  .verdict span,
+  .reels small {
+    font-size: 0.8125rem;
+    color: var(--quiet);
+  }
+
+  .columns {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0 0.3rem 0.4rem;
+    white-space: nowrap;
+  }
+
+  .head strong {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .head .asked {
+    color: var(--text);
+  }
+
+  .column ul {
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--well);
+  }
+
+  .column button {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.4rem;
+    text-align: left;
+    line-height: 1.2;
+    transition:
+      background-color 160ms,
+      color 160ms,
+      opacity 250ms;
+  }
+
+  .column button:hover {
+    background: color-mix(in oklab, var(--text) 7%, transparent);
+  }
+
+  .editor button:focus-visible {
+    outline-color: var(--amber-line);
+    outline-offset: 0;
+  }
+
+  .column button[data-rank] {
+    background: color-mix(in oklab, var(--amber) 14%, transparent);
+  }
+
+  .column button[data-rank="1"] {
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--amber) 34%, transparent),
+      color-mix(in oklab, var(--amber) 14%, transparent)
+    );
+    font-weight: 600;
+  }
+
+  /* What a dropped copy has stands out from the rest, until someone wants to change the wish. */
+  .columns[data-dropped]:not(:hover, :focus-within) button:not([data-has], [data-rank]) {
+    opacity: 0.6;
+  }
+
+  .column button[data-has] .socket {
+    outline: 1.5px solid var(--quiet);
+    outline-offset: 2px;
+  }
+
+  .column button[data-has][data-rank] .socket {
+    outline-color: var(--good);
+  }
+
+  /* A perk slot is a socket, and a picked one lights up. */
+  .socket {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--text) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 22%, transparent);
+    color: color-mix(in oklab, var(--text) 78%, transparent);
+    transition:
+      background-color 200ms,
+      box-shadow 200ms,
+      scale 500ms var(--spring);
+  }
+
+  /* The icons are white, so they are cut out of whatever color is wanted. */
+  .socket::before {
+    content: "";
+    position: absolute;
+    inset: 7%;
+    background: currentColor;
+    mask: var(--icons) calc(var(--at) * 100%) 0 / 1500% 100% no-repeat;
+  }
+
+  button[data-rank] .socket {
+    box-shadow: inset 0 0 0 1.5px var(--amber-line);
+    background: transparent;
+    color: var(--amber-text);
+    scale: 1.06;
+  }
+
+  button[data-rank="1"] .socket {
+    background: var(--amber);
+    color: oklch(0.2 0.03 70);
+  }
+
+  /* Its place in the order, as in the editor. */
+  button[data-rank] .socket::after {
+    --size: 0.95rem;
+
+    content: attr(data-rank);
+    position: absolute;
+    right: -0.15rem;
+    bottom: -0.15rem;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 0 1.5px var(--surface);
+    font-size: 0.6875rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: var(--size);
+    text-align: center;
+    color: oklch(0.2 0.03 70);
+  }
+
+  button[data-is-new] .socket {
+    animation: light 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @keyframes light {
+    from {
+      scale: 0.6;
+    }
+
+    55% {
+      scale: 1.32;
+    }
+  }
+
+  .trace {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--amber-line);
+    stroke-linejoin: round;
+    transition: stroke 250ms;
+  }
+
+  .trace[data-look="good"] {
+    stroke: var(--good);
+  }
+
+  .trace[data-look="none"] {
+    stroke: var(--quiet);
+  }
+
+  .trace-glow {
+    stroke-width: 6;
+    opacity: 0.16;
+  }
+
+  .trace-line {
+    stroke-width: 2;
+  }
+
+  .trace[data-look="none"] .trace-line {
+    stroke-dasharray: 3 4;
+  }
+
+  .trace[data-look="none"] :is(.trace-glow, .trace-light) {
+    display: none;
+  }
+
+  .trace-light {
+    stroke: color-mix(in oklab, currentColor 45%, var(--amber));
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 0.12 2;
+    stroke-dashoffset: 0.13;
+  }
+
+  .trace-ends {
+    fill: var(--amber-line);
+    stroke: none;
+    transition: fill 250ms;
+  }
+
+  .trace[data-look="good"] .trace-ends {
+    fill: var(--good);
+  }
+
+  .trace[data-look="none"] .trace-ends {
+    fill: var(--quiet);
+  }
+
+  .wish {
+    min-height: 2.8em;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+
+  .drop {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .logo {
+    flex: none;
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+
+  /* The logo is the verdict: a lit socket for every column that fits, and the check for a match. */
+  .part {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 200ms;
+  }
+
+  .light {
+    fill: #7a3f00;
+    fill-opacity: 0.45;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      fill 200ms,
+      fill-opacity 200ms;
+  }
+
+  .light[data-is-lit] {
+    fill: #ffe3b0;
+    fill-opacity: 1;
+    animation: light 420ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  .logo[data-is-match] .part {
+    clip-path: inset(0);
+    transition: clip-path 460ms cubic-bezier(0.45, 0.1, 0.35, 1);
+  }
+
+  .logo[data-is-match] {
+    animation: stamp 520ms cubic-bezier(0.3, 0.7, 0.3, 1) 380ms;
+  }
+
+  @keyframes stamp {
+    40% {
+      scale: 1.16;
+      rotate: -5deg;
+    }
+  }
+
+  .verdict {
+    display: grid;
+    flex: 1;
+    /* What it says when it has helped takes the most room, and nothing should jump then. */
+    min-height: 3.75rem;
+    align-content: center;
+  }
+
+  .verdict strong {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .again {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--amber);
+    color: oklch(0.17 0.02 70);
+    font-weight: 600;
+    transition:
+      background-color 160ms,
+      filter 160ms,
+      scale 200ms;
+  }
+
+  .again:hover {
+    filter: brightness(1.08);
+  }
+
+  .again[aria-disabled="true"] {
+    background: color-mix(in oklab, var(--amber) 40%, var(--surface));
+    color: var(--text);
+    filter: none;
+    cursor: progress;
+  }
+
+  .again:active,
+  .again[data-is-pressed] {
+    scale: 0.94;
+  }
+
+  .reels {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .reels li {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--well);
+  }
+
+  .window {
+    display: block;
+    height: 2.75rem;
+    overflow: hidden;
+  }
+
+  .reels [data-is-spinning] .window {
+    mask-image: linear-gradient(transparent, #000 22% 78%, transparent);
+  }
+
+  .strip {
+    display: block;
+    will-change: transform;
+  }
+
+  .strip :global(span) {
+    display: flex;
+    align-items: center;
+    height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .strip .empty {
+    color: color-mix(in oklab, var(--quiet) 60%, transparent);
+  }
+
+  .reels small {
+    display: block;
+    padding: 0.35rem 0.75rem;
+    border-top: 1px solid color-mix(in oklab, var(--line) 70%, transparent);
+  }
+
+  .reels [data-fits="true"] small {
+    color: var(--good);
+    font-weight: 600;
+  }
+
+  @media (width < 60rem) {
+    .editor {
+      grid-template-columns: minmax(0, 40rem);
+      justify-content: center;
+    }
+
+    .whole {
+      display: none;
+    }
+
+    .slab {
+      display: block;
+    }
+
+    .editor {
+      --wake-x: 50%;
+      --disc-left: 50%;
+    }
+
+    .slab .idle {
+      inset: 6.25rem 1.25rem auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: 2.75rem;
+      align-items: center;
+      gap: 0 1.25rem;
+    }
+
+    .hole {
+      width: 2.1rem;
+      height: 2.1rem;
+      margin-left: 0.85rem;
+      border: 1.5px solid rgb(255 255 255 / 0.17);
+      border-radius: 50%;
+    }
+
+    .slab {
+      --open: circle(140% at var(--wake-x) var(--wake-y));
+    }
+
+    .board {
+      clip-path: circle(140% at var(--wake-x) var(--wake-y));
+      transition:
+        clip-path 900ms var(--ease-out) 160ms,
+        translate 1100ms var(--spring);
+    }
+
+    :global(.motion [data-project]:not([data-awake])) .board {
+      clip-path: var(--closed);
+      transition:
+        clip-path 260ms,
+        translate 420ms var(--ease-in-out);
+    }
+  }
+
+  @media (width < 40rem) {
+    .editor {
+      /* Not as wide as the board, so it rises above it like the sun. */
+      --disc-size: 88vw;
+      --disc-top: calc(44vw - var(--rim));
+      --wake-y: var(--disc-top);
+
+      font-size: 0.8125rem;
+    }
+
+    .board,
+    .slab {
+      margin-inline: -0.4rem;
+    }
+
+    .board {
+      gap: 0.75rem;
+      padding: 0.8rem 0.6rem;
+    }
+
+    .columns,
+    .reels {
+      gap: 0.6rem;
+    }
+
+    .column button {
+      font-size: 0.8125rem;
+      line-height: 1.2;
+    }
+
+    .slab .idle {
+      inset: 8.2rem 0.6rem auto;
+      grid-auto-rows: 2.75rem;
+      gap: 0 0.6rem;
+    }
+
+    .hole {
+      width: 1.45rem;
+      height: 1.45rem;
+      margin-left: 0.35rem;
+    }
+
+    .strip :global(span) {
+      font-size: 0.75rem;
+      line-height: 1.12;
+    }
+
+    .weapon {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+
+    .weapon .quiet {
+      width: 100%;
+      margin: 0;
+    }
+
+    .head {
+      flex-direction: column;
+      gap: 0;
+      padding-inline: 0.15rem;
+    }
+
+    .head strong,
+    .head span,
+    .reels small {
+      font-size: 0.75rem;
+    }
+
+    .column ul {
+      padding: 0.15rem;
+    }
+
+    .column button {
+      gap: 0.3rem;
+      min-height: 2.75rem;
+      padding: 0.2rem;
+    }
+
+    .wish {
+      font-size: 0.875rem;
+    }
+
+    .socket {
+      width: 1.45rem;
+      height: 1.45rem;
+    }
+
+    button[data-rank] .socket::after {
+      --size: 0.8rem;
+
+      font-size: 0.5625rem;
+    }
+
+    .verdict {
+      min-height: 4.75rem;
+    }
+
+    .strip :global(span),
+    .reels small {
+      padding-inline: 0.45rem;
+    }
+
+    .drop {
+      flex-wrap: wrap;
+    }
+
+    .again {
+      width: 100%;
+    }
+  }
+</style>

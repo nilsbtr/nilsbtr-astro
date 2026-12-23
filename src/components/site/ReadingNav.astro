@@ -1,0 +1,72 @@
+---
+/**
+ * The sections of a long page. The full stop keeps the reader's place among
+ * them; `followReading` moves it. Stands beside the sections on wide screens,
+ * the page decides what becomes of it on small ones.
+ */
+interface Props {
+  label: string;
+  sections: readonly { id: string; title: string }[];
+  class?: string;
+}
+
+const { label, sections, class: className, ...rest } = Astro.props;
+---
+
+<nav class:list={["reading", className]} aria-label={label} data-reading-nav {...rest}>
+  <ul>
+    {sections.map(({ id, title }) => (
+      <li>
+        <a href={`#${id}`}>{title}</a>
+      </li>
+    ))}
+  </ul>
+  <slot />
+</nav>
+
+<style>
+  .reading {
+    --dot-y: 1rem;
+
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    align-self: start;
+  }
+
+  .reading::before {
+    content: "";
+    position: absolute;
+    top: var(--dot-y);
+    left: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--dot);
+    translate: 0 -50%;
+    opacity: 0;
+    transition: top 500ms var(--ease-out);
+  }
+
+  .reading[data-ready]::before {
+    opacity: 1;
+  }
+
+  a {
+    position: relative;
+    display: block;
+    padding-block: 0.32rem;
+    color: var(--muted-foreground);
+    transition:
+      color 200ms,
+      translate 450ms var(--ease-out);
+  }
+
+  a:hover {
+    color: var(--foreground);
+  }
+
+  a[aria-current] {
+    color: var(--foreground);
+    translate: 1.1rem 0;
+  }
+</style>

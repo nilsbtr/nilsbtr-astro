@@ -1,0 +1,13 @@
+/*
+ * The public pages, and with them every new one. They are Astro components from
+ * top to bottom, so nothing else has to be searched for utilities.
+ */
+@import "tailwindcss" source(none);
+@import "./theme.css";
+
+@source "../**/*.astro";
+/* These have a stylesheet of their own. */
+@source not "../pages/{dashboard,invite}";
+@source not "../pages/{datenschutz,login,privacy,profile,signup}.astro";
+@source not "../layouts/{Account,Legal}.astro";
+@source not "../features/legal";

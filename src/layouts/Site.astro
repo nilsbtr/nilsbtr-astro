@@ -1,0 +1,25 @@
+---
+import { type ComponentProps } from "astro/types";
+
+import Footer from "@/components/site/Footer.astro";
+import Header from "@/components/site/Header.astro";
+import "@/styles/site.css";
+
+import Base from "./Base.astro";
+
+type Props = ComponentProps<typeof Base> & {
+  /** The homepage ends in its own footer. */
+  footer?: boolean;
+};
+
+const { footer = true, ...base } = Astro.props;
+---
+
+<Base bodyClass="flex min-h-dvh flex-col" {...base}>
+  <slot name="head" slot="head" />
+  <Header />
+  <main id="content" tabindex="-1" class="flex flex-1 flex-col outline-none">
+    <slot />
+  </main>
+  {footer && <Footer />}
+</Base>

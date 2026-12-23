@@ -1,0 +1,198 @@
+---
+import Dot from "@/components/site/Dot.astro";
+import PageIntro from "@/components/site/PageIntro.astro";
+import Thread from "@/components/site/Thread.astro";
+import { socialHref } from "@/config/social";
+
+import LiftFlowExhibit from "./LiftFlowExhibit.astro";
+import Project from "./Project.astro";
+import ThisSiteExhibit from "./ThisSiteExhibit.astro";
+import WishlistExhibit from "./WishlistExhibit.astro";
+import { PROJECTS, type ProjectId } from "./data";
+
+/** The projects, each with something of it to try. The dot leads from one to the next. */
+const EXHIBITS: Record<ProjectId, typeof LiftFlowExhibit> = {
+  "lift-flow": LiftFlowExhibit,
+  "dim-wishlist-editor": WishlistExhibit,
+  "this-site": ThisSiteExhibit,
+};
+
+/** What stands before each project in the first sentence: "A …, an … and the …". */
+const mentions = PROJECTS.map(({ id, mention: [article, words] }, index) => {
+  if (index === 0) return { id, words, before: `${article[0].toUpperCase()}${article.slice(1)} ` };
+  return { id, words, before: `${index === PROJECTS.length - 1 ? " and" : ","} ${article} ` };
+});
+---
+
+<div class="tour" data-tour>
+  <Thread class="thread" />
+  <Dot class="dot" />
+
+  <PageIntro title="What I've built">
+    <p>
+      {mentions.map(({ id, words, before }) => (
+        <Fragment>
+          {before}
+          <a class="link" href={`#${id}`}>
+            {words}
+          </a>
+        </Fragment>
+      ))}
+      . They all work right here, so go ahead and try them.
+    </p>
+  </PageIntro>
+
+  {PROJECTS.map((project) => {
+    const Exhibit = EXHIBITS[project.id];
+    return (
+      <Project project={project}>
+        <Exhibit />
+      </Project>
+    );
+  })}
+
+  <p class="display closing">
+    The rest is on{" "}
+    <span class="end">
+      <a class="link" href={socialHref("GitHub")} rel="me noopener">
+        GitHub
+      </a>
+      <i class="title-stop end-stop" data-end-stop aria-hidden="true"></i>
+    </span>
+  </p>
+</div>
+
+<script>
+  import { startPage } from "@/lib/motion/preference";
+
+  const root = document.querySelector<HTMLElement>("[data-tour]")!;
+
+  void startPage({
+    state: "touring",
+    moving: async () => (await import("./scripts/tour")).startTour(root),
+    still: async () => (await import("./scripts/static")).startStatic(root),
+  });
+</script>
+
+<style>
+  .tour {
+    position: relative;
+    isolation: isolate;
+    /* The discs may be wider than the window. */
+    overflow-x: clip;
+  }
+
+  /* The discs would look bitten off below a wide one. */
+  :global(body:has([data-tour])) {
+    --header-fade: 0.85rem;
+  }
+
+  /* The line and the dot pass behind everything there is to read. */
+  .tour > :global(*) {
+    z-index: 1;
+  }
+
+  .tour > .dot,
+  .tour > .thread {
+    --thickness: 0.2vw;
+
+    display: none;
+    position: absolute;
+    z-index: 0;
+  }
+
+  :global(.touring) .tour > :is(.dot, .thread) {
+    display: block;
+  }
+
+  /* There is one dot on the page. */
+  :global(.touring) .tour :global([data-title-stop]) {
+    view-transition-name: none;
+    visibility: hidden;
+  }
+
+  :global(.touring) .end-stop {
+    visibility: hidden;
+  }
+
+  .tour :global(.page-intro) {
+    padding-bottom: clamp(0.5rem, 1.5vh, 1.5rem);
+  }
+
+  /* Room for the line, which comes down the margin. */
+  .tour :global(.page-intro-text) {
+    max-width: min(38rem, 52vw);
+  }
+
+  @media (width < 40rem) {
+    .tour :global(.page-intro-text) {
+      max-width: none;
+      padding-right: 3rem;
+    }
+  }
+
+  .tour :global(.page-intro-text .link) {
+    color: var(--foreground);
+  }
+
+  .closing {
+    /* By the time the dot lands, there is nothing else. */
+    padding: clamp(8rem, 46svh, 60rem) var(--gutter) clamp(7rem, 30svh, 40rem);
+    font-size: var(--title-size);
+    letter-spacing: -0.035em;
+  }
+
+  .closing .link {
+    position: relative;
+    text-decoration-thickness: 0.045em;
+    text-underline-offset: 0.14em;
+  }
+
+  :global(.touring) .closing .link {
+    text-decoration: none;
+  }
+
+  :global(.touring) .closing .link::before,
+  :global(.touring) .closing .link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0.06em;
+    height: 0.045em;
+    background: color-mix(in oklab, currentColor 16%, transparent);
+  }
+
+  /* The dot draws this line over the faint one as it lands. */
+  :global(.touring) .closing .link::after {
+    background: color-mix(in oklab, currentColor 40%, transparent);
+    transform-origin: right;
+    scale: 0 1;
+    transition:
+      scale 200ms ease-in,
+      background-color 200ms;
+  }
+
+  :global(.touring [data-has-landed]) .closing .link::after {
+    scale: 1 1;
+    transition:
+      scale 560ms var(--ease-out) 60ms,
+      background-color 200ms;
+  }
+
+  :global(.touring) .closing .link:hover::after {
+    background: currentColor;
+  }
+
+  @media (width < 40rem) {
+    .closing {
+      padding-top: 30svh;
+    }
+  }
+
+  .end {
+    white-space: nowrap;
+  }
+
+  .end-stop {
+    view-transition-name: none;
+  }
+</style>
